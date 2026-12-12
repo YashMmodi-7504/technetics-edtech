@@ -1,0 +1,15 @@
+{
+  "id": "00000000-0000-4000-8000-0000000000e2",
+  "email": "e2e.student@example.com",
+  "full_name": "Asha Example",
+  "role": "student",
+  "status": "active",
+  "student": {
+    "is_minor": false,
+    "guardian_consent_status": null,
+    "onboarding_completed": true,
+    "admission_status": "completed",
+    "current_phase": 4,
+    "mentor": null
+  }
+}

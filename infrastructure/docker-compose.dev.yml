@@ -1,0 +1,33 @@
+# Local development services. Not used in staging/production (those run on GCP).
+# Start:  docker compose -f infrastructure/docker-compose.dev.yml --env-file .env up -d
+name: technetics-dev
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
+      # Role passwords used by database/init/01-roles.sh (local development only).
+      MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?set in .env}
+      APP_PASSWORD: ${DB_APP_PASSWORD:?set in .env}
+    ports:
+      - "127.0.0.1:5432:5432"   # bound to localhost only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d technetics"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    # Local mail catcher: SMTP on 1025, web UI at http://localhost:8025
+    image: axllent/mailpit:v1.34.0  # pinned to the verified version (2026-11-21)
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  pgdata:

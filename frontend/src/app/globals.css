@@ -1,0 +1,477 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Light theme only (doc 06 §1). The `dark` variant is bound to a `.dark` class
+ * that the app never sets, so shadcn's `dark:` utilities stay inert and the
+ * OS colour-scheme preference is ignored.
+ */
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+
+  /*
+   * Technetics EdTech design tokens (light theme only). Each shade has one job:
+   *   app background  pale blue-grey      cards           white
+   *   primary         confident blue      (actions, active navigation)
+   *   sky             soft sky blue       (highlights, progress tracks, secondary actions)
+   *   lavender        light lavender      (secondary information, prompts, skills)
+   *   cyan            soft cyan           (informational areas)
+   *   mint            mint green          (completed, positive progress)
+   *   amber           soft amber          (warnings, pending)
+   *   navy            deep navy           (text and headings)
+   */
+  --background: #ffffff;
+  --surface-subtle: #f3f6fb; /* pale blue-grey app background */
+  --surface-tint: #eaf2fe; /* light primary tint */
+  --border: #e2e8f1; /* subtle cool grey */
+  --border-strong: #cfd8e5;
+  --primary: #1f6feb;
+  --primary-hover: #1a5fd0;
+  /*
+   * Blue for TEXT (WCAG 1.4.3). The brand blue above is 4.63:1 on white but only 3.75-4.48:1 on the
+   * light-blue tints text sits on (eyebrows, active navigation, badges, avatar initials). This shade is
+   * the same hue, slightly deeper: >= 4.6:1 on every surface token (white 5.74, primary-soft 4.64).
+   * `text-primary` resolves to it via `--text-color-primary` below; fills, borders, rings and focus
+   * outlines keep --primary.
+   */
+  --primary-text: #085fda;
+  --primary-soft: #dbe8fd;
+  --sky: #e6f3fd;
+  --sky-strong: #0b74b8;
+  --lavender: #f2f0fd;
+  --lavender-strong: #5b4bc4;
+  --cyan-soft: #e3f6f9;
+  --cyan-strong: #0e7490;
+  --mint: #e7f7ee;
+  --mint-strong: #15803d;
+  --amber-soft: #fff6e5;
+  --text: #0b1b34; /* deep navy */
+  --text-muted: #55657d;
+  /* Small labels, timestamps, placeholders. Was #7a889d (3.60:1 on white, fails WCAG AA); now
+     >= 4.5:1 on white and the light surfaces (white 5.11, surface-tint 4.53), still lighter than muted. */
+  --text-subtle: #616f83;
+
+  --success: #15803d;
+  --success-bg: #ecf8f1;
+  --warning: #b45309;
+  --warning-bg: #fff6e5;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --info: #0369a1;
+  --info-bg: #f0f9ff;
+
+  --evidence: #0e7490;
+  --evidence-bg: #ecfeff;
+  --ai: #6d28d9;
+  --ai-bg: #f5f3ff;
+
+  /* Portal accents in the sidebar header (doc 06 §3) */
+  --accent-student: #1d6fe0;
+  --accent-mentor: #0f766e;
+  --accent-admin: #4338ca;
+
+  --shadow-card: 0 1px 2px rgba(11, 27, 52, 0.04), 0 1px 1px rgba(11, 27, 52, 0.03);
+  --shadow-card-hover: 0 10px 24px -8px rgba(11, 27, 52, 0.14), 0 2px 6px rgba(11, 27, 52, 0.05);
+  --shadow-primary: 0 1px 2px rgba(31, 111, 235, 0.22), 0 4px 12px -4px rgba(31, 111, 235, 0.35);
+
+  /* shadcn/ui semantic variables mapped onto the tokens above */
+  --foreground: var(--text);
+  --card: #ffffff;
+  --card-foreground: var(--text);
+  --popover: #ffffff;
+  --popover-foreground: var(--text);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-subtle);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-subtle);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--surface-tint);
+  --accent-foreground: var(--text);
+  --destructive: var(--danger);
+  /* Input borders need >= 3:1 contrast against white (WCAG 1.4.11). */
+  --input: #7b8ba3;
+  --ring: var(--primary);
+  --radius: 0.5rem;
+
+  --chart-1: #1d6fe0;
+  --chart-2: #0e7490;
+  --chart-3: #b45309;
+  --chart-4: #6d28d9;
+  --chart-5: #15803d;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--surface-tint);
+  --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-tint: var(--surface-tint);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-evidence: var(--evidence);
+  --color-evidence-bg: var(--evidence-bg);
+  --color-ai: var(--ai);
+  --color-ai-bg: var(--ai-bg);
+  --color-accent-student: var(--accent-student);
+  --color-accent-mentor: var(--accent-mentor);
+  --color-accent-admin: var(--accent-admin);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --color-sky: var(--sky);
+  --color-sky-strong: var(--sky-strong);
+  --color-lavender: var(--lavender);
+  --color-lavender-strong: var(--lavender-strong);
+  --color-cyan-soft: var(--cyan-soft);
+  --color-cyan-strong: var(--cyan-strong);
+  --color-mint: var(--mint);
+  --color-mint-strong: var(--mint-strong);
+  --color-amber-soft: var(--amber-soft);
+  --color-border-strong: var(--border-strong);
+  --color-text-subtle: var(--text-subtle);
+  --shadow-primary: var(--shadow-primary);
+  --animate-progress-grow: progress-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-up: fade-up 0.25s ease-out both;
+
+  @keyframes progress-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  /* Tailwind resolves text-* colours from --text-color-* before --color-*: only `text-primary` changes. */
+  --text-color-primary: var(--primary-text);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Typography scale: one deliberate hierarchy used across every page. */
+@utility text-display {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  line-height: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  @media (width >= 40rem) {
+    font-size: 2.125rem;
+    line-height: 2.6rem;
+  }
+}
+@utility text-page-title {
+  font-family: var(--font-heading);
+  font-size: 1.625rem;
+  line-height: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  @media (width >= 40rem) {
+    font-size: 1.875rem;
+    line-height: 2.375rem;
+  }
+}
+@utility text-section-title {
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+}
+@utility text-card-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+@utility text-eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+@utility text-body {
+  font-size: 0.9375rem;
+  line-height: 1.6rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+    letter-spacing: -0.012em;
+  }
+  body {
+    font-feature-settings: "cv11", "ss01";
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Visible keyboard focus ring: 2px primary with offset (doc 06 §5). */
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Temporary notifications (pop-ups) — components/ui/sonner.tsx, called through lib/toast.tsx.
+ * Top-centre light cards: white surface, soft sky-blue glow, tinted icon tile, navy heading.
+ * Plain (unlayered) rules on purpose: sonner injects unlayered CSS, which would beat utilities.
+ * ------------------------------------------------------------------------------------------- */
+/* Distance from the top of the viewport: 28px on wide screens, below the 64px header otherwise. */
+:root {
+  --tn-toast-top: 28px;
+  --tn-toast-width: min(30rem, calc(100vw - 2rem));
+}
+@media (max-width: 1023.98px) {
+  :root {
+    --tn-toast-top: calc(env(safe-area-inset-top, 0px) + 76px);
+  }
+}
+/* Wide screens: the card sits in the header band, so keep it clear of the bell and account menu
+   (right-hand ~310px plus room for a long account name). Full 30rem from ~1140px upwards. */
+@media (min-width: 1024px) {
+  :root {
+    --tn-toast-width: min(30rem, calc(100vw - 660px));
+  }
+}
+
+.tn-toaster .tn-toast {
+  --tn-accent: #1f6feb;
+  --tn-soft: #eaf2ff;
+  --tn-border: rgba(31, 111, 235, 0.16);
+  --tn-glow: rgba(56, 132, 255, 0.07);
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  width: var(--width);
+  padding: 1.25rem 3.5rem 1.25rem 1.25rem;
+  border: 1px solid var(--tn-border);
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, var(--tn-soft) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  box-shadow:
+    0 28px 70px -18px rgba(12, 38, 84, 0.35),
+    0 10px 24px -12px rgba(12, 38, 84, 0.18),
+    0 0 0 6px var(--tn-glow);
+  font-family: var(--font-sans);
+  color: #0b1f44;
+}
+.tn-toaster .tn-toast::before {
+  /* accent line along the top edge */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--tn-accent), color-mix(in srgb, var(--tn-accent) 15%, transparent));
+}
+.tn-toaster .tn-toast--success { --tn-accent: #0f8f86; --tn-soft: #e4f7f4; --tn-border: rgba(15, 143, 134, 0.2); --tn-glow: rgba(20, 170, 160, 0.08); }
+.tn-toaster .tn-toast--error { --tn-accent: #d63655; --tn-soft: #fdecef; --tn-border: rgba(214, 54, 85, 0.22); --tn-glow: rgba(214, 54, 85, 0.07); }
+.tn-toaster .tn-toast--warning { --tn-accent: #b86e00; --tn-soft: #fff4df; --tn-border: rgba(214, 141, 20, 0.26); --tn-glow: rgba(240, 170, 40, 0.09); }
+.tn-toaster .tn-toast--info { --tn-accent: #1f6feb; --tn-soft: #eaf2ff; --tn-border: rgba(31, 111, 235, 0.18); --tn-glow: rgba(56, 132, 255, 0.08); }
+
+.tn-toaster .tn-toast [data-icon] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--tn-soft);
+  color: var(--tn-accent);
+  box-shadow: inset 0 0 0 1px var(--tn-border);
+}
+.tn-toaster .tn-toast [data-icon] svg { margin: 0; }
+.tn-toaster .tn-toast [data-content] {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.125rem;
+}
+.tn-toaster .tn-toast [data-title] {
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #0b1f44;
+}
+.tn-toaster .tn-toast [data-description] {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #3c4a63;
+  overflow-wrap: anywhere;
+}
+.tn-toaster .tn-toast [data-close-button] {
+  position: absolute;
+  inset: 0.75rem 0.75rem auto auto;
+  left: auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: none;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #5b6b85;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.tn-toaster .tn-toast [data-close-button] svg { width: 1rem; height: 1rem; }
+.tn-toaster .tn-toast [data-close-button]:hover { background: #eef4ff; color: #0b1f44; }
+.tn-toaster .tn-toast [data-close-button]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.35);
+}
+.tn-toaster .tn-toast [data-button] {
+  margin-top: 0.75rem;
+  align-self: flex-start;
+  border: 0;
+  border-radius: 12px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--tn-accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* While a slide-out panel (the mobile navigation sheet) is open, pop-ups sit just below it
+   (sheet layers are z-50) so they never cover the navigation; they come back on top when it closes. */
+body:has([data-slot="sheet-content"][data-state="open"]) .tn-toaster[data-sonner-toaster] {
+  z-index: 40;
+}
+
+/* Entrance: fade + slight scale, sliding down from just above; exit: fade with a small lift. */
+.tn-toaster [data-sonner-toast][data-mounted="false"] {
+  --y: translateY(-12px) scale(0.97);
+  opacity: 0;
+}
+.tn-toaster [data-sonner-toast][data-removed="true"][data-front="true"][data-swipe-out="false"] {
+  --y: translateY(-6px) scale(0.98);
+  opacity: 0;
+}
+.tn-toaster [data-sonner-toast] {
+  transition:
+    transform 0.32s cubic-bezier(0.21, 1.02, 0.73, 1),
+    opacity 0.32s ease,
+    height 0.32s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Folded stack: only the front card's content is shown (hover or focus expands the stack). */
+.tn-toaster [data-sonner-toast][data-expanded="false"][data-front="false"] > * {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+@media (max-width: 600px) {
+  .tn-toaster .tn-toast {
+    padding: 1.125rem 3.25rem 1.125rem 1.125rem;
+    gap: 0.875rem;
+  }
+  .tn-toaster .tn-toast [data-icon] { width: 2.75rem; height: 2.75rem; border-radius: 14px; }
+}

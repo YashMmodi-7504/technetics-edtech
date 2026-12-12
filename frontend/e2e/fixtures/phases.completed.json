@@ -1,0 +1,222 @@
+[
+  {
+    "phase_number": 1,
+    "name": "Core Skills",
+    "status": "completed",
+    "progress_pct": 100,
+    "unlocked_at": "2026-12-08T07:33:44.843201Z",
+    "due_at": null,
+    "submitted_at": null,
+    "completed_at": "2026-12-08T07:35:09.896682Z",
+    "requirements": [
+      {
+        "code": "roles_recorded",
+        "title": "20 career roles recorded",
+        "is_mandatory": true,
+        "met": true,
+        "current": 20,
+        "target": 20
+      },
+      {
+        "code": "findings_recorded",
+        "title": "Top 5 skills and top 5 tools recorded for every role",
+        "is_mandatory": true,
+        "met": true,
+        "current": 20,
+        "target": 20
+      },
+      {
+        "code": "preferred_role_selected",
+        "title": "Preferred role selected",
+        "is_mandatory": true,
+        "met": true,
+        "current": null,
+        "target": null
+      },
+      {
+        "code": "core_skills_selected",
+        "title": "Core skills selected",
+        "is_mandatory": true,
+        "met": true,
+        "current": 2,
+        "target": 1
+      },
+      {
+        "code": "research_pdf_approved",
+        "title": "Consolidated research PDF approved by automated validation",
+        "is_mandatory": true,
+        "met": true,
+        "current": null,
+        "target": null
+      }
+    ],
+    "allowed_actions": [],
+    "accessible": true,
+    "access_policy": "open"
+  },
+  {
+    "phase_number": 2,
+    "name": "Process Management",
+    "status": "completed",
+    "progress_pct": 100,
+    "unlocked_at": "2026-12-08T07:35:09.896682Z",
+    "due_at": null,
+    "submitted_at": null,
+    "completed_at": "2026-12-08T07:36:20.602566Z",
+    "requirements": [
+      {
+        "code": "p2_active_project",
+        "title": "Active simulation project",
+        "is_mandatory": true,
+        "met": true,
+        "current": 1,
+        "target": 1
+      },
+      {
+        "code": "p2_milestones",
+        "title": "Milestones in your active project",
+        "is_mandatory": true,
+        "met": true,
+        "current": 3,
+        "target": 3
+      },
+      {
+        "code": "p2_active_tasks",
+        "title": "Active tasks in your active project",
+        "is_mandatory": true,
+        "met": true,
+        "current": 5,
+        "target": 5
+      },
+      {
+        "code": "p2_daily_completion",
+        "title": "Daily task completed",
+        "is_mandatory": true,
+        "met": true,
+        "current": 1,
+        "target": 1
+      },
+      {
+        "code": "p2_weekly_completion",
+        "title": "Weekly task completed",
+        "is_mandatory": true,
+        "met": true,
+        "current": 1,
+        "target": 1
+      },
+      {
+        "code": "p2_quarterly_completion",
+        "title": "Quarterly task completed",
+        "is_mandatory": true,
+        "met": true,
+        "current": 1,
+        "target": 1
+      },
+      {
+        "code": "p2_completed_periods",
+        "title": "Completed task periods (distinct)",
+        "is_mandatory": true,
+        "met": true,
+        "current": 3,
+        "target": 3
+      },
+      {
+        "code": "p2_evidence_on_completed_task",
+        "title": "Evidence linked to a completed task",
+        "is_mandatory": true,
+        "met": true,
+        "current": 1,
+        "target": 1
+      }
+    ],
+    "allowed_actions": [],
+    "accessible": true,
+    "access_policy": "open"
+  },
+  {
+    "phase_number": 3,
+    "name": "Digital Footprint",
+    "status": "completed",
+    "progress_pct": 100,
+    "unlocked_at": "2026-12-08T07:36:20.602566Z",
+    "due_at": null,
+    "submitted_at": null,
+    "completed_at": "2026-12-08T07:37:49.340923Z",
+    "requirements": [
+      {
+        "code": "github_repositories_submitted",
+        "title": "30 GitHub repository links submitted and validated (10 SQL, 10 Python, 10 Power BI)",
+        "is_mandatory": true,
+        "met": true,
+        "current": 30,
+        "target": 30
+      }
+    ],
+    "allowed_actions": [],
+    "accessible": true,
+    "access_policy": "open"
+  },
+  {
+    "phase_number": 4,
+    "name": "Communication",
+    "status": "completed",
+    "progress_pct": 100,
+    "unlocked_at": "2026-12-08T07:37:49.340923Z",
+    "due_at": null,
+    "submitted_at": null,
+    "completed_at": "2026-12-08T07:40:18.493595Z",
+    "requirements": [
+      {
+        "code": "p4_introductions",
+        "title": "Introductions written (30 seconds, 60 seconds, 2 minutes)",
+        "is_mandatory": true,
+        "met": true,
+        "current": 3,
+        "target": 3
+      },
+      {
+        "code": "p4_project_stories",
+        "title": "Project stories complete (SQL, Python, Power BI)",
+        "is_mandatory": true,
+        "met": true,
+        "current": 3,
+        "target": 3
+      },
+      {
+        "code": "p4_speaking_practice",
+        "title": "Speaking practice sessions logged",
+        "is_mandatory": true,
+        "met": true,
+        "current": 3,
+        "target": 3
+      },
+      {
+        "code": "p4_professional_communication",
+        "title": "Professional communication scenarios rewritten",
+        "is_mandatory": true,
+        "met": true,
+        "current": 4,
+        "target": 4
+      },
+      {
+        "code": "p4_interview_answers",
+        "title": "Interview answers written (technical, project, behavioural)",
+        "is_mandatory": true,
+        "met": true,
+        "current": 12,
+        "target": 12
+      },
+      {
+        "code": "p4_final_showcase",
+        "title": "Final showcase prepared and self-assessments completed",
+        "is_mandatory": true,
+        "met": true,
+        "current": 11,
+        "target": 11
+      }
+    ],
+    "allowed_actions": [],
+    "accessible": true,
+    "access_policy": "open"
+  }
+]

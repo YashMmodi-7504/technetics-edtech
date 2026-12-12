@@ -1,0 +1,1816 @@
+{
+  "access_policy": "open",
+  "phase": {
+    "status": "completed",
+    "completed_at": "2026-12-08T07:40:18.493595Z",
+    "completed_by_validation": true,
+    "eligible_for_completion": false
+  },
+  "editable": false,
+  "content": {
+    "modules": [
+      {
+        "number": 1,
+        "key": "introduction",
+        "title": "My Introduction",
+        "summary": "Introduce yourself clearly in 30 seconds, 60 seconds and 2 minutes.",
+        "intro": [
+          "Write three versions of your introduction. Each one is a complete answer to \"Tell me about yourself\", at a different length.",
+          "Use a simple shape: who you are, what you have learned, what you have built (your real projects), and what role you are preparing for.",
+          "Say only what is true. A clear, honest introduction is more convincing than a list of big words.",
+          "Read each version aloud with the timer. The estimated time assumes a calm pace of about 130 words per minute."
+        ],
+        "lessons": []
+      },
+      {
+        "number": 2,
+        "key": "project_stories",
+        "title": "My Project Stories",
+        "summary": "Explain one SQL, one Python and one Power BI project with 5W1H.",
+        "intro": [
+          "Choose three of the projects you published in Phase 3: one SQL, one Python and one Power BI.",
+          "Answer What, Why, Who, When, Where and How, then describe the problem, data, tools, method, challenges, solutions, actual results, limitations and future improvements.",
+          "Describe what you actually did and what the data actually showed. If the project used sample or public data, say so. If you are not sure of a number, do not guess it.",
+          "Limitations are not weaknesses: explaining them shows you understand your work."
+        ],
+        "lessons": []
+      },
+      {
+        "number": 3,
+        "key": "speaking",
+        "title": "Speaking Practice",
+        "summary": "Practise pace, tone, clarity, pauses, confidence and body language with a timer.",
+        "intro": [
+          "Pick something you wrote (an introduction, a project story or an interview answer), start the timer and say it aloud. Nothing is recorded: the timer runs only in your browser.",
+          "After each practice, rate yourself honestly on the six areas and write a short reflection: what went well and one thing to improve next time.",
+          "Practise in front of a mirror or a friend if you can. Log at least three sessions."
+        ],
+        "lessons": [
+          {
+            "key": "pace",
+            "title": "Pace",
+            "points": [
+              "Aim for a calm pace of about 120 to 140 words per minute.",
+              "Nervousness makes most people speed up; slow down on purpose at the start."
+            ],
+            "appropriate": [],
+            "inappropriate": []
+          },
+          {
+            "key": "tone",
+            "title": "Tone",
+            "points": [
+              "Sound interested and friendly, not flat or overexcited.",
+              "Let your voice go down at the end of a statement so it sounds settled."
+            ],
+            "appropriate": [],
+            "inappropriate": []
+          },
+          {
+            "key": "clarity",
+            "title": "Clarity",
+            "points": [
+              "Use short sentences and plain words. Explain a technical term the first time you use it.",
+              "Start with the answer, then give the detail."
+            ],
+            "appropriate": [],
+            "inappropriate": []
+          },
+          {
+            "key": "pauses",
+            "title": "Pauses",
+            "points": [
+              "A short pause before an important point helps the listener follow you.",
+              "Replace \"umm\" and \"like\" with a silent pause; silence sounds calm."
+            ],
+            "appropriate": [],
+            "inappropriate": []
+          },
+          {
+            "key": "confidence",
+            "title": "Confidence",
+            "points": [
+              "Confidence comes from knowing your own work, not from big claims.",
+              "Make eye contact (or look at the camera), sit or stand upright, and breathe slowly before you begin."
+            ],
+            "appropriate": [],
+            "inappropriate": []
+          },
+          {
+            "key": "body_language",
+            "title": "Body language",
+            "points": [
+              "Keep an open posture, relaxed shoulders and natural hand movement.",
+              "Nod while listening and smile when greeting; avoid crossed arms or looking at your phone."
+            ],
+            "appropriate": [],
+            "inappropriate": []
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "key": "professional",
+        "title": "Professional Communication",
+        "summary": "Humility, professional language, respect, listening and workplace etiquette.",
+        "intro": [
+          "Read the five short lessons. Each shows appropriate and inappropriate responses (all examples are hypothetical).",
+          "Then rewrite four messages so they are professional, honest and respectful."
+        ],
+        "lessons": [
+          {
+            "key": "humility",
+            "title": "Humility without undermining yourself",
+            "points": [
+              "Humility means being accurate about what you know, not hiding it. State what you did with quiet confidence.",
+              "Give credit to others and to the resources you used.",
+              "Do not exaggerate skills, experience, results or business impact. Interviewers usually ask follow-up questions, and accuracy builds trust.",
+              "When you do not know something, say so and explain how you would find out."
+            ],
+            "appropriate": [
+              "Example only: \"I built this dashboard on a public sales dataset. I am comfortable with basic DAX measures and I am still learning time intelligence functions.\"",
+              "Example only: \"I have not used that tool yet. I have used a similar one, and I would start with the official documentation and a small test project.\""
+            ],
+            "inappropriate": [
+              "Example only: \"I am an expert in Power BI and my dashboard increased sales by 40%.\" (a claim that cannot be supported by a practice project)",
+              "Example only: \"I am just a fresher, I don't really know anything.\" (undermines real work you have done)"
+            ]
+          },
+          {
+            "key": "professional_language",
+            "title": "Professional language",
+            "points": [
+              "Write in full sentences with a greeting, a clear purpose and a polite close.",
+              "Avoid slang, text abbreviations, all capitals and too many exclamation marks.",
+              "Be specific: say what you need, by when, and why."
+            ],
+            "appropriate": [
+              "Example only: \"Hello Priya, could you share the updated sales file by Thursday? I need it to finish the monthly report. Thank you.\""
+            ],
+            "inappropriate": [
+              "Example only: \"hey send the file asap!!!\""
+            ]
+          },
+          {
+            "key": "respectful_communication",
+            "title": "Respectful communication and disagreement",
+            "points": [
+              "Disagree with ideas, never with people. Acknowledge the other view first.",
+              "Support your view with data or reasons, and stay open to being wrong.",
+              "Raise concerns privately and calmly; never blame in public."
+            ],
+            "appropriate": [
+              "Example only: \"I see why a bar chart is simpler. I suggested a line chart because we are showing a trend over twelve months. Could we try both and compare?\""
+            ],
+            "inappropriate": [
+              "Example only: \"That is wrong. My way is obviously better.\""
+            ]
+          },
+          {
+            "key": "listening",
+            "title": "Listening",
+            "points": [
+              "Let people finish. Do not plan your reply while they are still talking.",
+              "Repeat the key point back to check your understanding.",
+              "Ask a clarifying question before you answer if the question is unclear."
+            ],
+            "appropriate": [
+              "Example only: \"Just to check I understood: you want the report by region, not by product. Is that right?\""
+            ],
+            "inappropriate": [
+              "Example only: interrupting to answer before the question is finished."
+            ]
+          },
+          {
+            "key": "workplace_etiquette",
+            "title": "Workplace etiquette",
+            "points": [
+              "Be on time, reply within a reasonable time, and tell people early if a deadline is at risk.",
+              "Own your mistakes: say what happened, what you have done to fix it, and how you will prevent it.",
+              "Respect confidentiality: never share company data, passwords or private conversations."
+            ],
+            "appropriate": [
+              "Example only: \"I found an error in yesterday's report: one filter was missing. I have corrected it and added a check so it does not happen again.\""
+            ],
+            "inappropriate": [
+              "Example only: \"The numbers were wrong because the data was bad, not me.\""
+            ]
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "key": "interview",
+        "title": "Interview Q&A",
+        "summary": "Answer technical, project and behavioural questions in your own words.",
+        "intro": [
+          "Answer at least four of the six questions in each group. Answer from your own learning and your own projects.",
+          "For behavioural questions, use a simple structure: the situation, what you did, and the result or what you learned.",
+          "If a question covers something you have not done, say so honestly and explain how you would approach it. That is a strong answer.",
+          "After answering, add an optional reflection: what you would improve next time."
+        ],
+        "lessons": []
+      },
+      {
+        "number": 6,
+        "key": "showcase",
+        "title": "Final Showcase",
+        "summary": "Prepare a 5 to 7 minute presentation of your work and the questions you may be asked.",
+        "intro": [
+          "Write short speaker notes for each part of the outline. The suggested timings add up to about six and a half minutes.",
+          "Prepare three questions you expect, with honest answers.",
+          "Use the checklist to review your explanation, rehearse with the 7-minute timer, then complete your final self-assessment and compare it with your starting point.",
+          "Nothing is uploaded: present live from your own GitHub projects when asked."
+        ],
+        "lessons": []
+      }
+    ],
+    "items": [
+      {
+        "key": "intro.30s",
+        "module": "introduction",
+        "group": "introductions",
+        "title": "30-second introduction",
+        "prompt": "Who you are, your main skills and the role you are preparing for.",
+        "min_words": 45,
+        "max_words": 90,
+        "hint": "",
+        "example": "Example only: \"Hello, I'm Asha. I recently completed a B.Tech in Computer Science and I'm preparing for a data analyst role. I work with SQL, Python and Power BI, and I have published practice projects on GitHub, such as a retail sales analysis using a public dataset. I enjoy turning data into clear answers, and I'm looking for a role where I can keep learning from an experienced team.\"",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": 30
+      },
+      {
+        "key": "intro.60s",
+        "module": "introduction",
+        "group": "introductions",
+        "title": "60-second introduction",
+        "prompt": "Add your education, one or two projects you built and what you learned from them.",
+        "min_words": 100,
+        "max_words": 170,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": 60
+      },
+      {
+        "key": "intro.2min",
+        "module": "introduction",
+        "group": "introductions",
+        "title": "2-minute introduction",
+        "prompt": "A fuller story: your background, how you learned your skills, your best projects with honest results, what you are still learning, and why this role interests you.",
+        "min_words": 200,
+        "max_words": 340,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": 120
+      },
+      {
+        "key": "pc.rewrite.1",
+        "module": "professional",
+        "group": "rewrites",
+        "title": "Asking for help",
+        "prompt": "Rewrite this message to a senior colleague so it is polite, specific and professional.",
+        "min_words": 25,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "hey i'm stuck on the sql thing u gave me. pls fix it fast",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": null
+      },
+      {
+        "key": "pc.rewrite.2",
+        "module": "professional",
+        "group": "rewrites",
+        "title": "Overclaiming in an interview",
+        "prompt": "Rewrite this answer so it is honest about a practice project, while still showing what you did well.",
+        "min_words": 25,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "I am an expert in Python and my analysis saved the company lakhs of rupees.",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": null
+      },
+      {
+        "key": "pc.rewrite.3",
+        "module": "professional",
+        "group": "rewrites",
+        "title": "Disagreeing with a teammate",
+        "prompt": "Rewrite this reply so it disagrees respectfully and gives a reason.",
+        "min_words": 25,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "No, your chart is wrong. Do it my way.",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": null
+      },
+      {
+        "key": "pc.rewrite.4",
+        "module": "professional",
+        "group": "rewrites",
+        "title": "Admitting a mistake and a knowledge gap",
+        "prompt": "Rewrite this message so it owns the mistake, explains the fix, and admits honestly what you still need to learn.",
+        "min_words": 25,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "The report numbers were wrong but it's not my fault, the data was bad. Also I never learned that formula anyway.",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.technical.1",
+        "module": "interview",
+        "group": "technical",
+        "title": "Technical question 1",
+        "prompt": "What is the difference between WHERE and HAVING in SQL?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Explain in plain words, then give a small example from your own work.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.technical.2",
+        "module": "interview",
+        "group": "technical",
+        "title": "Technical question 2",
+        "prompt": "Explain an INNER JOIN and a LEFT JOIN to someone who does not know SQL.",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Use a simple everyday comparison, then the technical detail.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.technical.3",
+        "module": "interview",
+        "group": "technical",
+        "title": "Technical question 3",
+        "prompt": "How do you handle missing or incorrect values in a dataset with Python?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Describe the checks you make and why you choose one approach over another.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.technical.4",
+        "module": "interview",
+        "group": "technical",
+        "title": "Technical question 4",
+        "prompt": "What is a measure in Power BI, and how is it different from a calculated column?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Say when you would use each. If you are unsure, say what you know and how you would check.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.technical.5",
+        "module": "interview",
+        "group": "technical",
+        "title": "Technical question 5",
+        "prompt": "How would you explain a chart you built to a manager with no technical background?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Focus on the question the chart answers and the one finding that matters.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.technical.6",
+        "module": "interview",
+        "group": "technical",
+        "title": "Technical question 6",
+        "prompt": "How do you check that your analysis results are correct?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Mention concrete checks: totals, row counts, sample rows, comparing with the source.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.project.1",
+        "module": "interview",
+        "group": "project",
+        "title": "Project question 1",
+        "prompt": "Walk me through one of your projects from start to finish.",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Use your project story: the question, the data, what you did and what you found.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.project.2",
+        "module": "interview",
+        "group": "project",
+        "title": "Project question 2",
+        "prompt": "Why did you choose this dataset, and what are its limitations?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Be honest about sample, public or self-generated data.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.project.3",
+        "module": "interview",
+        "group": "project",
+        "title": "Project question 3",
+        "prompt": "What was the hardest problem in this project, and how did you solve it?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Describe your actual steps, including what did not work at first.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.project.4",
+        "module": "interview",
+        "group": "project",
+        "title": "Project question 4",
+        "prompt": "If you did this project again, what would you do differently?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Show what you learned; this is a strength, not a weakness.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.project.5",
+        "module": "interview",
+        "group": "project",
+        "title": "Project question 5",
+        "prompt": "How did you decide which tools and methods to use?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Explain the trade-off you considered.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.project.6",
+        "module": "interview",
+        "group": "project",
+        "title": "Project question 6",
+        "prompt": "What result are you most proud of, and how do you know it is accurate?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Quote only results you can explain and support.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.behavioural.1",
+        "module": "interview",
+        "group": "behavioural",
+        "title": "Behavioural question 1",
+        "prompt": "Tell me about yourself.",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "You can build on your 60-second introduction.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.behavioural.2",
+        "module": "interview",
+        "group": "behavioural",
+        "title": "Behavioural question 2",
+        "prompt": "Tell me about a time you made a mistake. What did you do?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Own it, explain the fix and what you changed afterwards.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.behavioural.3",
+        "module": "interview",
+        "group": "behavioural",
+        "title": "Behavioural question 3",
+        "prompt": "Describe a time you disagreed with someone. How did you handle it?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Show respect for the other person and how you reached a decision.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.behavioural.4",
+        "module": "interview",
+        "group": "behavioural",
+        "title": "Behavioural question 4",
+        "prompt": "Tell me about a time you had to learn something new quickly.",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Describe how you learned, not only that you did.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.behavioural.5",
+        "module": "interview",
+        "group": "behavioural",
+        "title": "Behavioural question 5",
+        "prompt": "How do you respond when you receive critical feedback?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Give a real example and what you changed because of it.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "iq.behavioural.6",
+        "module": "interview",
+        "group": "behavioural",
+        "title": "Behavioural question 6",
+        "prompt": "What would you do if you were asked a question you could not answer?",
+        "min_words": 40,
+        "max_words": 400,
+        "hint": "Explain how you would admit it professionally and follow up.",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": true,
+        "target_seconds": null
+      },
+      {
+        "key": "sc.outline.opening",
+        "module": "showcase",
+        "group": "outline",
+        "title": "Opening and introduction (0:45)",
+        "prompt": "Greet, introduce yourself briefly and say what you will show.",
+        "min_words": 15,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": 45
+      },
+      {
+        "key": "sc.outline.sql",
+        "module": "showcase",
+        "group": "outline",
+        "title": "SQL project (1:30)",
+        "prompt": "The question, the data, your approach and the actual result.",
+        "min_words": 15,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": 90
+      },
+      {
+        "key": "sc.outline.python",
+        "module": "showcase",
+        "group": "outline",
+        "title": "Python project (1:30)",
+        "prompt": "The question, the data, your approach and the actual result.",
+        "min_words": 15,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": 90
+      },
+      {
+        "key": "sc.outline.power_bi",
+        "module": "showcase",
+        "group": "outline",
+        "title": "Power BI project (1:30)",
+        "prompt": "The dashboard's purpose, the key KPIs and one insight.",
+        "min_words": 15,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": 90
+      },
+      {
+        "key": "sc.outline.learning",
+        "module": "showcase",
+        "group": "outline",
+        "title": "Limitations and what I learned (0:45)",
+        "prompt": "Honest limitations of your work and what you would improve.",
+        "min_words": 15,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": 45
+      },
+      {
+        "key": "sc.outline.close",
+        "module": "showcase",
+        "group": "outline",
+        "title": "Close (0:30)",
+        "prompt": "Summarise, thank the audience and invite questions.",
+        "min_words": 15,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": false,
+        "allows_reflection": false,
+        "target_seconds": 30
+      },
+      {
+        "key": "sc.qa.1",
+        "module": "showcase",
+        "group": "qa",
+        "title": "Likely question 1",
+        "prompt": "Write a question you expect about your projects, and your honest answer.",
+        "min_words": 25,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": true,
+        "allows_reflection": false,
+        "target_seconds": null
+      },
+      {
+        "key": "sc.qa.2",
+        "module": "showcase",
+        "group": "qa",
+        "title": "Likely question 2",
+        "prompt": "Write a question you expect about your projects, and your honest answer.",
+        "min_words": 25,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": true,
+        "allows_reflection": false,
+        "target_seconds": null
+      },
+      {
+        "key": "sc.qa.3",
+        "module": "showcase",
+        "group": "qa",
+        "title": "Likely question 3",
+        "prompt": "Write a question you expect about your projects, and your honest answer.",
+        "min_words": 25,
+        "max_words": 250,
+        "hint": "",
+        "example": "",
+        "original": "",
+        "has_question": true,
+        "allows_reflection": false,
+        "target_seconds": null
+      }
+    ],
+    "checks": [
+      {
+        "key": "pc.lesson.humility",
+        "module": "professional",
+        "label": "I have read: Humility without undermining yourself"
+      },
+      {
+        "key": "pc.lesson.professional_language",
+        "module": "professional",
+        "label": "I have read: Professional language"
+      },
+      {
+        "key": "pc.lesson.respectful_communication",
+        "module": "professional",
+        "label": "I have read: Respectful communication and disagreement"
+      },
+      {
+        "key": "pc.lesson.listening",
+        "module": "professional",
+        "label": "I have read: Listening"
+      },
+      {
+        "key": "pc.lesson.workplace_etiquette",
+        "module": "professional",
+        "label": "I have read: Workplace etiquette"
+      },
+      {
+        "key": "sc.check.question",
+        "module": "showcase",
+        "label": "I state the business question before the details."
+      },
+      {
+        "key": "sc.check.data",
+        "module": "showcase",
+        "label": "I say where the data came from and whether it is public or sample data."
+      },
+      {
+        "key": "sc.check.own_work",
+        "module": "showcase",
+        "label": "I describe only work I actually did."
+      },
+      {
+        "key": "sc.check.results",
+        "module": "showcase",
+        "label": "Every number I quote is a real result I can explain."
+      },
+      {
+        "key": "sc.check.limitations",
+        "module": "showcase",
+        "label": "I explain at least one limitation honestly."
+      },
+      {
+        "key": "sc.check.plain_language",
+        "module": "showcase",
+        "label": "I explain technical terms in plain language."
+      },
+      {
+        "key": "sc.check.timing",
+        "module": "showcase",
+        "label": "My rehearsal fits in 5 to 7 minutes."
+      }
+    ],
+    "story_fields": [
+      {
+        "key": "what",
+        "label": "What",
+        "prompt": "What is the project? What does it do or answer?",
+        "min_words": 15,
+        "max_chars": 1500
+      },
+      {
+        "key": "why",
+        "label": "Why",
+        "prompt": "Why did you build it? What question or problem motivated it?",
+        "min_words": 15,
+        "max_chars": 1500
+      },
+      {
+        "key": "who",
+        "label": "Who",
+        "prompt": "Who would use the result, and who worked on it (you alone or a team)?",
+        "min_words": 15,
+        "max_chars": 1500
+      },
+      {
+        "key": "when_text",
+        "label": "When",
+        "prompt": "When did you build it, and how long did it take?",
+        "min_words": 3,
+        "max_chars": 1500
+      },
+      {
+        "key": "where_text",
+        "label": "Where",
+        "prompt": "Where was it done (self-study, course, internship) and where can it be seen (the GitHub repository)?",
+        "min_words": 3,
+        "max_chars": 1500
+      },
+      {
+        "key": "how",
+        "label": "How",
+        "prompt": "How did you build it, step by step?",
+        "min_words": 15,
+        "max_chars": 1500
+      },
+      {
+        "key": "problem",
+        "label": "Problem",
+        "prompt": "The business problem in one or two sentences.",
+        "min_words": 15,
+        "max_chars": 2000
+      },
+      {
+        "key": "dataset_source",
+        "label": "Dataset and source",
+        "prompt": "Which data, where it came from, its size and whether it is public, sample or self-generated.",
+        "min_words": 15,
+        "max_chars": 2000
+      },
+      {
+        "key": "tools",
+        "label": "Tools",
+        "prompt": "Tools, languages and libraries you used.",
+        "min_words": 3,
+        "max_chars": 2000
+      },
+      {
+        "key": "methodology",
+        "label": "Methodology",
+        "prompt": "Your approach: cleaning, analysis, modelling, visualisation.",
+        "min_words": 15,
+        "max_chars": 2000
+      },
+      {
+        "key": "challenges",
+        "label": "Challenges",
+        "prompt": "What was difficult?",
+        "min_words": 15,
+        "max_chars": 2000
+      },
+      {
+        "key": "solutions",
+        "label": "Solutions",
+        "prompt": "How you solved those challenges.",
+        "min_words": 15,
+        "max_chars": 2000
+      },
+      {
+        "key": "results",
+        "label": "Actual results",
+        "prompt": "What you actually found or built. Quote only numbers you can explain; do not claim business impact you did not measure.",
+        "min_words": 15,
+        "max_chars": 2000
+      },
+      {
+        "key": "limitations",
+        "label": "Limitations",
+        "prompt": "What your project cannot show, and why.",
+        "min_words": 15,
+        "max_chars": 2000
+      },
+      {
+        "key": "improvements",
+        "label": "Future improvements",
+        "prompt": "What you would do next.",
+        "min_words": 15,
+        "max_chars": 2000
+      }
+    ],
+    "story_example": "Example only (What): \"An analysis of two years of a public retail sales dataset to find which regions and product categories drive profit margin.\" (Results): \"Two of five regions produced most of the profit in this dataset; discounts above 20% were linked to negative margins. This is a practice dataset, so the findings are not about a real company.\"",
+    "interview_groups": [
+      {
+        "key": "technical",
+        "label": "Technical"
+      },
+      {
+        "key": "project",
+        "label": "Project"
+      },
+      {
+        "key": "behavioural",
+        "label": "Behavioural"
+      }
+    ],
+    "exercises": [
+      {
+        "key": "intro_30",
+        "label": "30-second introduction"
+      },
+      {
+        "key": "intro_60",
+        "label": "60-second introduction"
+      },
+      {
+        "key": "intro_120",
+        "label": "2-minute introduction"
+      },
+      {
+        "key": "project_story",
+        "label": "A project story"
+      },
+      {
+        "key": "interview_answer",
+        "label": "An interview answer"
+      },
+      {
+        "key": "showcase",
+        "label": "Final showcase rehearsal"
+      },
+      {
+        "key": "free",
+        "label": "Free topic"
+      }
+    ],
+    "speaking_dimensions": [
+      {
+        "key": "pace",
+        "label": "Pace"
+      },
+      {
+        "key": "tone",
+        "label": "Tone"
+      },
+      {
+        "key": "clarity",
+        "label": "Clarity"
+      },
+      {
+        "key": "pauses",
+        "label": "Pauses"
+      },
+      {
+        "key": "confidence",
+        "label": "Confidence"
+      },
+      {
+        "key": "body_language",
+        "label": "Body language"
+      }
+    ],
+    "assessment_dimensions": [
+      {
+        "key": "introduce_self",
+        "label": "I can introduce myself clearly."
+      },
+      {
+        "key": "explain_projects",
+        "label": "I can explain my projects using What, Why, Who, When, Where and How."
+      },
+      {
+        "key": "speak_confidently",
+        "label": "I can speak calmly, confidently and humbly."
+      },
+      {
+        "key": "explain_simply",
+        "label": "I can explain technical ideas in plain language."
+      },
+      {
+        "key": "answer_questions",
+        "label": "I can answer project and interview questions."
+      },
+      {
+        "key": "present_honestly",
+        "label": "I can present and justify my work without exaggerating."
+      }
+    ],
+    "baseline_explanation": "This first self-assessment records your starting point before Phase 4. It is saved once and cannot be changed afterwards, so that at the end you can compare it honestly with your final self-assessment. There are no right or wrong ratings; nobody grades them.",
+    "words_per_minute": 130,
+    "limits": {
+      "question_words": [
+        5,
+        40
+      ],
+      "reflection_max_words": 150,
+      "session_seconds": [
+        10,
+        900
+      ],
+      "session_reflection_words": [
+        5,
+        120
+      ],
+      "assessment_note_chars": 1000
+    },
+    "overclaim_phrases": [
+      "expert",
+      "mastered",
+      "master of",
+      "best in",
+      "the best",
+      "perfect",
+      "perfectly",
+      "100% accurate",
+      "100 percent accurate",
+      "flawless",
+      "revolutionary",
+      "world-class",
+      "guaranteed",
+      "never make mistakes",
+      "know everything",
+      "ninja",
+      "guru"
+    ],
+    "humility_hint": "Consider measured language: describe what you actually did and what the data showed. Confident and accurate is stronger than a big claim.",
+    "job_ready_note": "Job Ready means you have completed all four Technetics phases. It recognises your preparation; it is not a guarantee of employment."
+  },
+  "responses": {
+    "intro.2min": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realist",
+      "reflection": null,
+      "words": 255,
+      "estimated_seconds": 118,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:38:06.421168Z"
+    },
+    "intro.30s": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only b",
+      "reflection": null,
+      "words": 62,
+      "estimated_seconds": 29,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:38:03.151763Z"
+    },
+    "intro.60s": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and",
+      "reflection": null,
+      "words": 128,
+      "estimated_seconds": 59,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:38:04.656750Z"
+    },
+    "iq.behavioural.1": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:21.862663Z"
+    },
+    "iq.behavioural.2": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:23.447531Z"
+    },
+    "iq.behavioural.3": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:24.921984Z"
+    },
+    "iq.behavioural.4": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:26.674813Z"
+    },
+    "iq.project.1": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:15.130297Z"
+    },
+    "iq.project.2": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:17.177044Z"
+    },
+    "iq.project.3": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:18.739815Z"
+    },
+    "iq.project.4": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:20.358258Z"
+    },
+    "iq.technical.1": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:08.127256Z"
+    },
+    "iq.technical.2": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:09.812517Z"
+    },
+    "iq.technical.3": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:11.334562Z"
+    },
+    "iq.technical.4": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer",
+      "reflection": null,
+      "words": 60,
+      "estimated_seconds": 28,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:13.065780Z"
+    },
+    "pc.rewrite.1": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synt",
+      "reflection": null,
+      "words": 45,
+      "estimated_seconds": 21,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:38:56.894991Z"
+    },
+    "pc.rewrite.2": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synt",
+      "reflection": null,
+      "words": 45,
+      "estimated_seconds": 21,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:38:58.298939Z"
+    },
+    "pc.rewrite.3": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synt",
+      "reflection": null,
+      "words": 45,
+      "estimated_seconds": 21,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:00.227542Z"
+    },
+    "pc.rewrite.4": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synt",
+      "reflection": null,
+      "words": 45,
+      "estimated_seconds": 21,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:02.030608Z"
+    },
+    "sc.outline.close": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic l",
+      "reflection": null,
+      "words": 40,
+      "estimated_seconds": 18,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:41.348432Z"
+    },
+    "sc.outline.learning": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic l",
+      "reflection": null,
+      "words": 40,
+      "estimated_seconds": 18,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:39.570990Z"
+    },
+    "sc.outline.opening": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic l",
+      "reflection": null,
+      "words": 40,
+      "estimated_seconds": 18,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:33.483974Z"
+    },
+    "sc.outline.power_bi": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic l",
+      "reflection": null,
+      "words": 40,
+      "estimated_seconds": 18,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:37.904134Z"
+    },
+    "sc.outline.python": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic l",
+      "reflection": null,
+      "words": 40,
+      "estimated_seconds": 18,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:36.419442Z"
+    },
+    "sc.outline.sql": {
+      "question": null,
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic l",
+      "reflection": null,
+      "words": 40,
+      "estimated_seconds": 18,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:35.034528Z"
+    },
+    "sc.qa.1": {
+      "question": "Synthetic answer used only by the layout tests. It has reali",
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synt",
+      "reflection": null,
+      "words": 45,
+      "estimated_seconds": 21,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:48.872561Z"
+    },
+    "sc.qa.2": {
+      "question": "Synthetic answer used only by the layout tests. It has reali",
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synt",
+      "reflection": null,
+      "words": 45,
+      "estimated_seconds": 21,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:53.026966Z"
+    },
+    "sc.qa.3": {
+      "question": "Synthetic answer used only by the layout tests. It has reali",
+      "response": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answer used only by the layout tests. It has realistic length and spacing. Synt",
+      "reflection": null,
+      "words": 45,
+      "estimated_seconds": 21,
+      "valid": true,
+      "problem": null,
+      "hints": [],
+      "updated_at": "2026-12-08T07:39:55.816040Z"
+    }
+  },
+  "stories": {
+    "sql": {
+      "category": "sql",
+      "repo_slot": 1,
+      "repository": {
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      "fields": {
+        "what": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "why": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "who": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "when_text": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "where_text": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "how": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "problem": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "dataset_source": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "tools": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "methodology": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "challenges": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "solutions": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "results": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "limitations": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "improvements": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ"
+      },
+      "honesty_confirmed": true,
+      "hints": [],
+      "updated_at": "2026-12-08T07:38:15.561907Z",
+      "status": "complete",
+      "missing_fields": [],
+      "review_reason": null
+    },
+    "python": {
+      "category": "python",
+      "repo_slot": 1,
+      "repository": {
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      "fields": {
+        "what": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "why": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "who": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "when_text": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "where_text": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "how": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "problem": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "dataset_source": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "tools": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "methodology": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "challenges": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "solutions": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "results": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "limitations": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "improvements": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ"
+      },
+      "honesty_confirmed": true,
+      "hints": [],
+      "updated_at": "2026-12-08T07:38:20.143906Z",
+      "status": "complete",
+      "missing_fields": [],
+      "review_reason": null
+    },
+    "power_bi": {
+      "category": "power_bi",
+      "repo_slot": 1,
+      "repository": {
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      "fields": {
+        "what": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "why": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "who": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "when_text": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "where_text": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "how": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "problem": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "dataset_source": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "tools": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "methodology": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "challenges": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "solutions": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "results": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "limitations": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ",
+        "improvements": "Synthetic answer used only by the layout tests. It has realistic length and spacing. Synthetic answ"
+      },
+      "honesty_confirmed": true,
+      "hints": [],
+      "updated_at": "2026-12-08T07:38:24.747210Z",
+      "status": "complete",
+      "missing_fields": [],
+      "review_reason": null
+    }
+  },
+  "project_options": {
+    "sql": [
+      {
+        "slot": 1,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      {
+        "slot": 2,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      {
+        "slot": 3,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      {
+        "slot": 4,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      {
+        "slot": 5,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      {
+        "slot": 6,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      {
+        "slot": 7,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      {
+        "slot": 8,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      {
+        "slot": 9,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      },
+      {
+        "slot": 10,
+        "title": "Example project used",
+        "url": "https://github.com/example-student/sql-project"
+      }
+    ],
+    "python": [
+      {
+        "slot": 1,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      {
+        "slot": 2,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      {
+        "slot": 3,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      {
+        "slot": 4,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      {
+        "slot": 5,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      {
+        "slot": 6,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      {
+        "slot": 7,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      {
+        "slot": 8,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      {
+        "slot": 9,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      },
+      {
+        "slot": 10,
+        "title": "Example project used on",
+        "url": "https://github.com/example-student/python-project"
+      }
+    ],
+    "power_bi": [
+      {
+        "slot": 1,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      {
+        "slot": 2,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      {
+        "slot": 3,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      {
+        "slot": 4,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      {
+        "slot": 5,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      {
+        "slot": 6,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      {
+        "slot": 7,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      {
+        "slot": 8,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      {
+        "slot": 9,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      },
+      {
+        "slot": 10,
+        "title": "Example project used only",
+        "url": "https://github.com/example-student/power-bi-project"
+      }
+    ]
+  },
+  "practice_sessions": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "exercise_key": "interview_answer",
+      "exercise": "An interview answer",
+      "duration_seconds": 95,
+      "ratings": {
+        "pace": 3,
+        "tone": 3,
+        "clarity": 3,
+        "pauses": 3,
+        "confidence": 3,
+        "body_language": 3
+      },
+      "reflection": "Synthetic answer used only by the layout tests. It has realistic length and",
+      "created_at": "2026-12-08T07:38:44.154216Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "exercise_key": "project_story",
+      "exercise": "A project story",
+      "duration_seconds": 110,
+      "ratings": {
+        "pace": 3,
+        "tone": 3,
+        "clarity": 3,
+        "pauses": 3,
+        "confidence": 3,
+        "body_language": 3
+      },
+      "reflection": "Synthetic answer used only by the layout tests. It has realistic length and",
+      "created_at": "2026-12-08T07:38:40.571736Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "exercise_key": "intro_30",
+      "exercise": "30-second introduction",
+      "duration_seconds": 35,
+      "ratings": {
+        "pace": 3,
+        "tone": 3,
+        "clarity": 3,
+        "pauses": 3,
+        "confidence": 3,
+        "body_language": 3
+      },
+      "reflection": "Synthetic answer used only by the layout tests. It has realistic length and",
+      "created_at": "2026-12-08T07:38:37.262008Z"
+    }
+  ],
+  "practice_session_count": 3,
+  "checks": [
+    "pc.lesson.humility",
+    "pc.lesson.listening",
+    "pc.lesson.professional_language",
+    "pc.lesson.respectful_communication",
+    "pc.lesson.workplace_etiquette",
+    "sc.check.data",
+    "sc.check.limitations",
+    "sc.check.own_work",
+    "sc.check.plain_language",
+    "sc.check.question",
+    "sc.check.results",
+    "sc.check.timing"
+  ],
+  "assessments": {
+    "baseline": {
+      "ratings": {
+        "introduce_self": 2,
+        "explain_projects": 2,
+        "speak_confidently": 3,
+        "explain_simply": 2,
+        "answer_questions": 2,
+        "present_honestly": 3
+      },
+      "note": null,
+      "confirmed_at": "2026-12-08T07:37:58.780108Z",
+      "updated_at": "2026-12-08T07:37:58.731373Z",
+      "locked": true
+    },
+    "final": {
+      "ratings": {
+        "introduce_self": 4,
+        "explain_projects": 4,
+        "speak_confidently": 4,
+        "explain_simply": 3,
+        "answer_questions": 4,
+        "present_honestly": 4
+      },
+      "note": null,
+      "confirmed_at": "2026-12-08T07:40:07.329498Z",
+      "updated_at": "2026-12-08T07:40:07.188341Z",
+      "locked": false
+    }
+  },
+  "modules": [
+    {
+      "key": "introduction",
+      "title": "My Introduction",
+      "met": true,
+      "current": 3,
+      "target": 3,
+      "problems": []
+    },
+    {
+      "key": "project_stories",
+      "title": "My Project Stories",
+      "met": true,
+      "current": 3,
+      "target": 3,
+      "problems": []
+    },
+    {
+      "key": "speaking",
+      "title": "Speaking Practice",
+      "met": true,
+      "current": 3,
+      "target": 3,
+      "problems": []
+    },
+    {
+      "key": "professional",
+      "title": "Professional Communication",
+      "met": true,
+      "current": 4,
+      "target": 4,
+      "problems": []
+    },
+    {
+      "key": "interview",
+      "title": "Interview Q&A",
+      "met": true,
+      "current": 12,
+      "target": 12,
+      "problems": []
+    },
+    {
+      "key": "showcase",
+      "title": "Final Showcase",
+      "met": true,
+      "current": 11,
+      "target": 11,
+      "problems": []
+    }
+  ],
+  "requirements": [
+    {
+      "code": "p4_introductions",
+      "title": "Introductions written (30 seconds, 60 seconds, 2 minutes)",
+      "is_mandatory": true,
+      "met": true,
+      "current": 3,
+      "target": 3,
+      "weight": 1
+    },
+    {
+      "code": "p4_project_stories",
+      "title": "Project stories complete (SQL, Python, Power BI)",
+      "is_mandatory": true,
+      "met": true,
+      "current": 3,
+      "target": 3,
+      "weight": 1
+    },
+    {
+      "code": "p4_speaking_practice",
+      "title": "Speaking practice sessions logged",
+      "is_mandatory": true,
+      "met": true,
+      "current": 3,
+      "target": 3,
+      "weight": 1
+    },
+    {
+      "code": "p4_professional_communication",
+      "title": "Professional communication scenarios rewritten",
+      "is_mandatory": true,
+      "met": true,
+      "current": 4,
+      "target": 4,
+      "weight": 1
+    },
+    {
+      "code": "p4_interview_answers",
+      "title": "Interview answers written (technical, project, behavioural)",
+      "is_mandatory": true,
+      "met": true,
+      "current": 12,
+      "target": 12,
+      "weight": 1
+    },
+    {
+      "code": "p4_final_showcase",
+      "title": "Final showcase prepared and self-assessments completed",
+      "is_mandatory": true,
+      "met": true,
+      "current": 11,
+      "target": 11,
+      "weight": 1
+    }
+  ],
+  "submission": {
+    "state": "completed",
+    "message": "Phase 4 is complete. Job Ready means you have completed all four Technetics phases. It recognises your preparation; it is not a guarantee of employment."
+  },
+  "storage_note": "Only your written text, ratings and practice log are saved. Nothing is recorded or uploaded, and timers run only in your browser.",
+  "rules_version": "p4-1.0"
+}
