@@ -155,9 +155,7 @@ def all_mandatory_met(requirements: list[dict[str, Any]]) -> bool:
 
 async def phase_view(session: AsyncSession, row: StudentPhaseProgress) -> dict[str, Any]:
     reqs = (
-        await requirements_for_display(session, row)
-        if row.status is not PhaseStatus.LOCKED
-        else []
+        await requirements_for_display(session, row) if row.status is not PhaseStatus.LOCKED else []
     )
     from app.services.phases import SELF_COMPLETING_PHASES
 

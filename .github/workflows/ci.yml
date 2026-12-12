@@ -1,0 +1,440 @@
+# Continuous integration for the Technetics career development platform.
+#
+# Security properties (see CI_WORKFLOW_SECURITY_REVIEW.md):
+# - Read-only GITHUB_TOKEN for every job; no job requests write access.
+# - Triggers: pull_request, push to main, manual. No pull_request_target or workflow_run, so
+#   pull-request code (including forks and Dependabot) never runs with secrets or write access.
+# - No secrets are used. Database passwords and the JWT key are generated randomly per run.
+# - No deployment of any kind. Vercel and Render are not referenced.
+# - Every action is pinned to a full commit SHA.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "24.17.0"
+  PYTHON_VERSION: "3.12"
+  UV_VERSION: "0.13.9"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Vitest
+        run: npm test
+
+      - name: Next.js production build
+        run: npm run build
+
+  backend-static:
+    name: Backend lint, types and security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Mypy
+        run: uv run mypy
+
+      - name: Bandit
+        run: uv run bandit -c pyproject.toml -r app
+
+  backend-unit:
+    name: Backend tests (no database)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      # Expected: 260 passed, 2 skipped (tests/unit/test_config.py checks a root .env file,
+      # which deliberately does not exist in CI), 247 deselected (database tests, next job).
+      - name: Pytest (database tests deselected)
+        run: uv run pytest -m "not db" -rs
+
+  backend-db:
+    name: Backend tests (PostgreSQL 16)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Disposable database: a fresh container per run, reachable on the runner's loopback only.
+      PG_IMAGE: postgres:16.16@sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84
+      PG_CONTAINER: technetics-ci-pg
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_TEST_NAME: technetics_test
+      ENVIRONMENT: test
+      EMAIL_PROVIDER: memory
+      JWT_ACTIVE_KID: ci
+      MIN_DB_TESTS: "247"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Generate per-run credentials
+        run: |
+          set -euo pipefail
+          # Random values, masked in logs, alive only for this job. Not GitHub secrets.
+          for name in PG_BOOTSTRAP_PASSWORD CI_ADMIN_PASSWORD DB_MIGRATOR_PASSWORD DB_APP_PASSWORD; do
+            value="$(openssl rand -hex 24)"
+            echo "::add-mask::${value}"
+            echo "${name}=${value}" >> "$GITHUB_ENV"
+          done
+          jwt_key="$(openssl rand -hex 32)"
+          echo "::add-mask::${jwt_key}"
+          echo "JWT_SIGNING_KEYS={\"ci\": \"${jwt_key}\"}" >> "$GITHUB_ENV"
+          echo "CI_DB_SENTINEL=technetics-ci-disposable:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      - name: Write database helper
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ci-db.sh" <<'HELPER'
+          # psql_as ROLE PASSWORD_VAR DATABASE [ENV_VAR...] < sql
+          # Runs psql inside the CI container over TCP as ROLE. Values reach psql through the
+          # environment (read with \getenv), never through command-line arguments.
+          psql_as() {
+            local role="$1" password_var="$2" database="$3"
+            shift 3
+            local forward=(--env PGPASSWORD)
+            for var in "$@"; do forward+=(--env "$var"); done
+            PGPASSWORD="${!password_var}" docker exec --interactive "${forward[@]}" "$PG_CONTAINER" \
+              psql --no-psqlrc --quiet --set ON_ERROR_STOP=1 \
+                --host 127.0.0.1 --port 5432 --username "$role" --dbname "$database"
+          }
+          HELPER
+
+      - name: Start disposable PostgreSQL 16 (loopback only)
+        run: |
+          set -euo pipefail
+          # The password reaches the container through the environment, not the command line.
+          POSTGRES_PASSWORD="$PG_BOOTSTRAP_PASSWORD" docker run --detach --name "$PG_CONTAINER" \
+            --env POSTGRES_PASSWORD \
+            --publish "127.0.0.1:${DB_PORT}:5432" \
+            "$PG_IMAGE" > /dev/null
+          for second in $(seq 1 60); do
+            # TCP readiness: the image's init-time server listens on the socket only.
+            if docker exec "$PG_CONTAINER" pg_isready --quiet --host 127.0.0.1 --port 5432 --username postgres; then
+              echo "PostgreSQL ready after ${second}s"
+              docker exec "$PG_CONTAINER" postgres --version
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::PostgreSQL did not become ready within 60 seconds"
+          exit 1
+
+      # The application expects (database/init/01-roles.sh, backend/alembic/versions/*):
+      # - technetics_migrator: owns the database and schema public, runs migrations (DDL, grants);
+      # - technetics_app: login only; every table privilege comes from migration GRANTs;
+      #   needs CONNECT on the database and USAGE on schema public;
+      # - extensions pgcrypto, citext, pg_trgm: created by migration 0001 (all three are trusted
+      #   extensions, so the database owner creates them without superuser).
+      # The bootstrap superuser runs exactly one statement; everything else runs as non-superusers.
+      - name: Provision roles and database without superuser
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/ci-db.sh"
+
+          # 1. Bootstrap superuser: create a non-superuser administrator, then never used again.
+          psql_as postgres PG_BOOTSTRAP_PASSWORD postgres CI_ADMIN_PASSWORD <<'SQL'
+          \getenv ci_admin_password CI_ADMIN_PASSWORD
+          CREATE ROLE ci_admin LOGIN PASSWORD :'ci_admin_password'
+            NOSUPERUSER CREATEROLE CREATEDB NOREPLICATION NOBYPASSRLS;
+          SQL
+
+          # 2. Non-superuser administrator (managed-PostgreSQL style): roles and database.
+          psql_as ci_admin CI_ADMIN_PASSWORD postgres DB_MIGRATOR_PASSWORD DB_APP_PASSWORD <<'SQL'
+          DO $$ BEGIN
+            IF (SELECT rolsuper FROM pg_roles WHERE rolname = current_user) THEN
+              RAISE EXCEPTION 'provisioning must not run as a superuser';
+            END IF;
+          END $$;
+          \getenv migrator_password DB_MIGRATOR_PASSWORD
+          \getenv app_password DB_APP_PASSWORD
+          -- PostgreSQL 16: a CREATEROLE role needs SET on a role to create a database owned by it.
+          SET createrole_self_grant = 'set';
+          CREATE ROLE technetics_migrator LOGIN PASSWORD :'migrator_password'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+          CREATE ROLE technetics_app LOGIN PASSWORD :'app_password'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+          CREATE DATABASE technetics_test OWNER technetics_migrator;
+          SQL
+
+          # 3. Database owner: mark the database for this run and set schema privileges
+          #    (mirrors database/init/01-roles.sh, except extensions, which migration 0001 creates).
+          psql_as technetics_migrator DB_MIGRATOR_PASSWORD technetics_test CI_DB_SENTINEL <<'SQL'
+          \getenv sentinel CI_DB_SENTINEL
+          COMMENT ON DATABASE technetics_test IS :'sentinel';
+          ALTER SCHEMA public OWNER TO technetics_migrator;
+          REVOKE ALL ON SCHEMA public FROM PUBLIC;
+          GRANT USAGE ON SCHEMA public TO technetics_app;
+          GRANT CONNECT ON DATABASE technetics_test TO technetics_app;
+          DO $$ BEGIN
+            IF EXISTS (SELECT 1 FROM pg_extension WHERE extname IN ('pgcrypto', 'citext', 'pg_trgm')) THEN
+              RAISE EXCEPTION 'extensions must not exist before migration 0001';
+            END IF;
+          END $$;
+          SQL
+          echo "Provisioned technetics_migrator, technetics_app and technetics_test (no superuser after bootstrap)"
+
+      # Fails the job if the database is unreachable or is not the one created by this run.
+      - name: Verify the target is this run's disposable database
+        run: |
+          set -euo pipefail
+          uv run python - <<'PY'
+          import asyncio
+          import os
+          import sys
+
+          import asyncpg
+
+          def fail(message: str) -> None:
+              print(f"::error::{message}")
+              sys.exit(1)
+
+          if os.environ.get("GITHUB_ACTIONS") != "true":
+              fail("refusing to run outside GitHub Actions")
+          if os.environ["DB_HOST"] != "127.0.0.1":
+              fail("DB_HOST must be the runner loopback address")
+
+          async def connect(user_var: str, user: str) -> asyncpg.Connection:
+              try:
+                  return await asyncpg.connect(
+                      host=os.environ["DB_HOST"],
+                      port=int(os.environ["DB_PORT"]),
+                      user=user,
+                      password=os.environ[user_var],
+                      database=os.environ["DB_TEST_NAME"],
+                      timeout=10,
+                  )
+              except Exception as exc:  # unreachable database must fail, never skip
+                  fail(f"cannot connect as {user}: {type(exc).__name__}")
+                  raise
+
+          async def main() -> None:
+              migrator = await connect("DB_MIGRATOR_PASSWORD", "technetics_migrator")
+              try:
+                  name, sentinel = await migrator.fetchrow(
+                      "SELECT current_database(), shobj_description(oid, 'pg_database') "
+                      "FROM pg_database WHERE datname = current_database()"
+                  )
+                  if name != "technetics_test":
+                      fail(f"unexpected database {name!r}")
+                  if sentinel != os.environ["CI_DB_SENTINEL"]:
+                      fail("database sentinel does not match this workflow run")
+                  supers = await migrator.fetchval(
+                      "SELECT count(*) FROM pg_roles WHERE rolsuper AND rolname IN "
+                      "('technetics_migrator', 'technetics_app', 'ci_admin')"
+                  )
+                  if supers:
+                      fail("an application or provisioning role is a superuser")
+              finally:
+                  await migrator.close()
+              app = await connect("DB_APP_PASSWORD", "technetics_app")
+              await app.close()
+              print(f"Verified disposable database {name} ({sentinel})")
+
+          asyncio.run(main())
+          PY
+
+      - name: Run migrations 0001 to 0015
+        run: |
+          set -euo pipefail
+          uv run alembic -x db=test upgrade head
+          current="$(uv run alembic -x db=test current 2> /dev/null)"
+          echo "$current"
+          grep -qF "0015_notification_dedupe (head)" <<< "$current"
+
+      - name: Verify roles, extensions, privileges and trigger functions
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/ci-db.sh"
+          psql_as technetics_migrator DB_MIGRATOR_PASSWORD technetics_test <<'SQL'
+          DO $$ BEGIN
+            IF (SELECT version_num FROM alembic_version) <> '0015_notification_dedupe' THEN
+              RAISE EXCEPTION 'unexpected migration head';
+            END IF;
+            IF (SELECT count(*) FROM pg_extension
+                WHERE extname IN ('pgcrypto', 'citext', 'pg_trgm')) <> 3 THEN
+              RAISE EXCEPTION 'required extensions missing';
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_extension e JOIN pg_roles r ON r.oid = e.extowner
+                       WHERE e.extname IN ('pgcrypto', 'citext', 'pg_trgm')
+                         AND r.rolname <> 'technetics_migrator') THEN
+              RAISE EXCEPTION 'extensions were not created by the migrator role';
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname IN ('technetics_app', 'technetics_migrator')
+                       AND (rolsuper OR rolcreaterole OR rolcreatedb OR rolbypassrls OR rolreplication)) THEN
+              RAISE EXCEPTION 'application role has elevated attributes';
+            END IF;
+            IF NOT has_schema_privilege('technetics_app', 'public', 'USAGE')
+               OR has_schema_privilege('technetics_app', 'public', 'CREATE') THEN
+              RAISE EXCEPTION 'unexpected schema privileges for technetics_app';
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_class c JOIN pg_roles r ON r.oid = c.relowner
+                       WHERE r.rolname = 'technetics_app') THEN
+              RAISE EXCEPTION 'technetics_app owns database objects';
+            END IF;
+            IF EXISTS (SELECT 1 FROM information_schema.role_table_grants
+                       WHERE grantee = 'technetics_app'
+                         AND privilege_type IN ('TRUNCATE', 'REFERENCES', 'TRIGGER')) THEN
+              RAISE EXCEPTION 'technetics_app has TRUNCATE, REFERENCES or TRIGGER';
+            END IF;
+            IF EXISTS (SELECT 1 FROM information_schema.role_table_grants
+                       WHERE grantee = 'technetics_app' AND privilege_type IN ('UPDATE', 'DELETE')
+                         AND table_name IN ('consents', 'phase_reviews', 'audit_logs')) THEN
+              RAISE EXCEPTION 'append-only table is writable by technetics_app';
+            END IF;
+            IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                WHERE n.nspname = 'public' AND p.proname IN
+                  ('app_forbid_update_delete', 'app_guard_phase_status', 'phase4_baseline_immutable')) <> 3 THEN
+              RAISE EXCEPTION 'trigger functions missing';
+            END IF;
+            IF (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgenabled = 'O' AND tgname IN
+                  ('trg_consents_append_only', 'trg_student_phase_progress_guard',
+                   'trg_phase_reviews_append_only', 'trg_audit_logs_append_only',
+                   'trg_phase4_baseline_immutable')) <> 5 THEN
+              RAISE EXCEPTION 'triggers missing or disabled';
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                       WHERE n.nspname = 'public' AND p.prosecdef) THEN
+              RAISE EXCEPTION 'SECURITY DEFINER function found';
+            END IF;
+          END $$;
+          SQL
+          echo "Schema verification passed"
+
+      - name: Pytest (database tests)
+        run: uv run pytest -m db -rs --junitxml="$RUNNER_TEMP/db-junit.xml"
+
+      # The test suite skips (rather than fails) when the database is unavailable, so a green
+      # pytest run is not enough: require the full count with zero skips.
+      - name: Fail on skipped or missing database tests
+        run: |
+          set -euo pipefail
+          uv run python - "$RUNNER_TEMP/db-junit.xml" <<'PY'
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse(sys.argv[1]).getroot()
+          suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
+          totals = {
+              key: sum(int(suite.get(key, 0)) for suite in suites)
+              for key in ("tests", "skipped", "failures", "errors")
+          }
+          print("Database tests:", totals)
+          minimum = int(os.environ["MIN_DB_TESTS"])
+          problems = []
+          if totals["tests"] < minimum:
+              problems.append(f"only {totals['tests']} tests ran; expected at least {minimum}")
+          for key in ("skipped", "failures", "errors"):
+              if totals[key]:
+                  problems.append(f"{totals[key]} {key}")
+          if problems:
+              print("::error::" + "; ".join(problems))
+              sys.exit(1)
+          PY
+
+      - name: Show database log on failure
+        if: failure()
+        run: docker logs --tail 200 "$PG_CONTAINER" || true
+
+      - name: Remove disposable database
+        if: always()
+        run: docker rm --force --volumes "$PG_CONTAINER" > /dev/null 2>&1 || true
