@@ -139,7 +139,11 @@ def test_links_are_validated_and_stored_canonically(open_client: TestClient, h: 
         {"s": sid},
     )
     assert stored == [
-        ("https://github.com/Example-Student-Dev/Retail-SQL", "example-student-dev/retail-sql", "p3-gh-1.0")
+        (
+            "https://github.com/Example-Student-Dev/Retail-SQL",
+            "example-student-dev/retail-sql",
+            "p3-gh-1.0",
+        )
     ]
     for url, code in (
         ("https://github.com/example-student-dev", "github_profile_link"),
@@ -168,7 +172,9 @@ def test_duplicates_are_refused_within_one_student_only(
     assert r.status_code == 422 and r.json()["code"] == "duplicate_repository"
     assert "SQL project 1" in r.json()["detail"]
     ok(
-        save(open_client, "sql", 1, "https://github.com/example-student/shared-repo", "Renamed title")
+        save(
+            open_client, "sql", 1, "https://github.com/example-student/shared-repo", "Renamed title"
+        )
     )  # same slot
     # Another student may submit the same repository (Q5).
     admit(open_client, h, "dup3b@example.com")
@@ -253,7 +259,15 @@ def test_submit_completes_an_unlocked_phase3_after_revalidation(
     assert r.status_code == 409 and r.json()["code"] == "requirements_not_met"
     assert r.json()["errors"] == [{"field": "sql.5", "message":
         "SQL project 5: the saved link is no longer valid. Paste it again."}]  # fmt: skip
-    ok(save(open_client, "sql", 5, "https://github.com/example-student-dev/sql-project-5", "sql project 5"))
+    ok(
+        save(
+            open_client,
+            "sql",
+            5,
+            "https://github.com/example-student-dev/sql-project-5",
+            "sql project 5",
+        )
+    )
 
     view = ok(open_client.post(f"{P3}/submit", headers=csrf(open_client)))
     assert view["phase"]["status"] == "completed" and view["phase"]["completed_by_validation"]
@@ -323,7 +337,9 @@ def test_staff_read_only_and_scoped(open_client: TestClient, h: Harness) -> None
     ok(save(open_client, "power_bi", 2, "https://github.com/example-student/pbi-sales"))
     login(open_client, "mentor-staff3@example.com")
     view = ok(open_client.get(f"{API}/staff/students/{sid}/phase-3"))
-    assert view["repositories"]["power_bi"][1]["url"] == "https://github.com/example-student/pbi-sales"
+    assert (
+        view["repositories"]["power_bi"][1]["url"] == "https://github.com/example-student/pbi-sales"
+    )
     assert open_client.get(P3).status_code == 403
     assert (
         open_client.post(
