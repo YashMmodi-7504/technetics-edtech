@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
-import { Check, CheckCircle2, CloudOff, Loader2, Search } from "lucide-react";
+import Link from "next/link";
+import { Check, CloudOff, Loader2 } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,13 +15,15 @@ import { DetailList } from "@/components/shared/page-header";
 import { ErrorState, LoadingSkeleton } from "@/components/shared/states";
 import { api, errorMessage, isApiError } from "@/lib/api/client";
 import { useApiQuery } from "@/lib/api/hooks";
-import type { Institution, OnboardingOptions, StudentProfile, StudentProfilePatch } from "@/lib/api/types";
+import { YearCombobox } from "@/components/shared/year-combobox";
+import type { OnboardingOptions, StudentProfile, StudentProfilePatch } from "@/lib/api/types";
 import { normaliseField } from "@/lib/forms";
 import { meQueryKey } from "@/lib/hooks/use-me";
 
 const STEPS = ["Education", "Career interests", "Preferences & review"] as const;
 
 const STEP_OF_FIELD: Record<string, number> = {
+  institution: 1,
   institution_id: 1,
   institution_name_other: 1,
   qualification: 1,
@@ -32,10 +35,15 @@ const STEP_OF_FIELD: Record<string, number> = {
   mobile: 3,
 };
 
+/** Same rule as the server: trim and collapse whitespace. */
+const COLLEGE_NAME_MAX = 200;
+function normaliseCollege(name: string): string {
+  return name.replace(/\s+/g, " ").trim();
+}
+
 interface Draft {
-  institution: { id: string; name: string } | null;
-  institution_name_other: string;
-  useOtherInstitution: boolean;
+  /** Typed freely; older profiles may still carry a name picked from the institution list. */
+  college_name: string;
   qualification: string;
   specialization: string;
   passing_year: string;
@@ -47,9 +55,7 @@ interface Draft {
 
 function draftFrom(p: StudentProfile): Draft {
   return {
-    institution: p.institution,
-    institution_name_other: p.institution_name_other ?? "",
-    useOtherInstitution: !p.institution && Boolean(p.institution_name_other),
+    college_name: p.institution_name_other ?? p.institution?.name ?? "",
     qualification: p.qualification ?? "",
     specialization: p.specialization ?? "",
     passing_year: p.passing_year ? String(p.passing_year) : "",
@@ -79,98 +85,6 @@ function SaveIndicator({ state }: { state: SaveState }) {
         </span>
       ) : null}
     </p>
-  );
-}
-
-function InstitutionPicker({
-  draft,
-  onSelect,
-  onOther,
-  error,
-}: {
-  draft: Draft;
-  onSelect: (inst: Institution | null) => void;
-  onOther: (useOther: boolean, name?: string) => void;
-  error?: string;
-}) {
-  const [q, setQ] = useState("");
-  const [debounced, setDebounced] = useState("");
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(q.trim()), 300);
-    return () => clearTimeout(t);
-  }, [q]);
-  const results = useQuery({
-    queryKey: ["reference", "institutions", debounced],
-    queryFn: ({ signal }) => api.get<{ items: Institution[] }>("/reference/institutions", { q: debounced }, { signal }),
-    enabled: debounced.length >= 2,
-  });
-
-  if (draft.useOtherInstitution) {
-    return (
-      <div className="space-y-2">
-        <Field id="institution_name_other" label="Institution name" required error={error}>
-          {(p) => (
-            <Input {...p} value={draft.institution_name_other} onChange={(e) => onOther(true, e.target.value)} autoComplete="organization" />
-          )}
-        </Field>
-        <Button type="button" variant="link" className="h-auto p-0" onClick={() => onOther(false)}>
-          Search the institution list instead
-        </Button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-2">
-      {draft.institution ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg border bg-surface-tint px-3 py-2 text-sm">
-          <span className="flex items-center gap-2">
-            <CheckCircle2 aria-hidden="true" className="size-4 text-success" /> {draft.institution.name}
-          </span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => onSelect(null)}>
-            Change
-          </Button>
-        </div>
-      ) : (
-        <>
-          <Field id="institution-search" label="Your college or institution" required error={error} hint="Type at least 2 letters to search.">
-            {(p) => (
-              <div className="relative">
-                <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input {...p} className="pl-8" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
-              </div>
-            )}
-          </Field>
-          {debounced.length >= 2 ? (
-            results.isPending ? (
-              <LoadingSkeleton rows={2} />
-            ) : results.error ? (
-              <ErrorState error={results.error} onRetry={() => void results.refetch()} />
-            ) : results.data.items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No institutions match “{debounced}”.</p>
-            ) : (
-              <ul className="max-h-60 divide-y overflow-y-auto rounded-lg border bg-white" aria-label="Matching institutions">
-                {results.data.items.map((inst) => (
-                  <li key={inst.id}>
-                    <button
-                      type="button"
-                      onClick={() => onSelect(inst)}
-                      className="flex w-full flex-col items-start px-3 py-2 text-left text-sm hover:bg-surface-tint"
-                    >
-                      <span className="font-medium">{inst.name}</span>
-                      <span className="text-xs text-muted-foreground">{[inst.city, inst.state].filter(Boolean).join(", ")}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )
-          ) : null}
-          <Button type="button" variant="link" className="h-auto min-h-6 p-0" onClick={() => onOther(true, q)}>
-            My institution isn&apos;t listed
-          </Button>
-        </>
-      )}
-    </div>
   );
 }
 
@@ -252,7 +166,7 @@ function Wizard({ profile, options }: { profile: StudentProfile; options: Onboar
       await api.post<StudentProfile>("/student/onboarding/complete");
       await queryClient.invalidateQueries({ queryKey: meQueryKey });
       await queryClient.invalidateQueries({ queryKey: ["student"] });
-      toast.success("Profile complete — your application has been sent to Technetics.");
+      toast.success("Profile completed — Phase 1 is now available.");
       router.push("/student/dashboard");
     } catch (error) {
       setCompleteError(errorMessage(error));
@@ -298,24 +212,35 @@ function Wizard({ profile, options }: { profile: StudentProfile; options: Onboar
 
         {step === 1 ? (
           <div className="space-y-5">
-            <InstitutionPicker
-              draft={draft}
-              error={fieldErrors.institution_id || fieldErrors.institution_name_other}
-              onSelect={(inst) =>
-                change(
-                  { institution: inst ? { id: inst.id, name: inst.name } : null, useOtherInstitution: false },
-                  inst ? { institution_id: inst.id, institution_name_other: null } : { institution_id: null },
-                )
-              }
-              onOther={(useOther, name) =>
-                useOther
-                  ? change(
-                      { useOtherInstitution: true, institution: null, institution_name_other: name ?? draft.institution_name_other },
-                      { institution_id: null, institution_name_other: (name ?? draft.institution_name_other) || null },
-                    )
-                  : change({ useOtherInstitution: false, institution_name_other: "" }, { institution_name_other: null })
-              }
-            />
+            <Field
+              id="college_name"
+              label="College name"
+              required
+              hint="Type the full name of your college or university, in India or abroad."
+              error={fieldErrors.institution_name_other || fieldErrors.institution_id || fieldErrors.institution}
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  value={draft.college_name}
+                  maxLength={COLLEGE_NAME_MAX}
+                  autoComplete="organization"
+                  placeholder="e.g. St. Xavier's College, Mumbai"
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    const name = normaliseCollege(value);
+                    if (name.length === 1) {
+                      // Too short to save yet: drop any queued longer value so it can't overwrite this.
+                      delete pending.current.institution_name_other;
+                      setDraft((d) => ({ ...d, college_name: value }));
+                      return;
+                    }
+                    change({ college_name: value }, name ? { institution_name_other: name } : { institution_name_other: null, institution_id: null });
+                  }}
+                  onBlur={() => setDraft((d) => ({ ...d, college_name: normaliseCollege(d.college_name) }))}
+                />
+              )}
+            </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="qualification" label="Highest qualification" required error={fieldErrors.qualification}>
                 {(p) => (
@@ -360,21 +285,18 @@ function Wizard({ profile, options }: { profile: StudentProfile; options: Onboar
               </Field>
               <Field
                 id="passing_year"
-                label="Year of passing (or expected)"
+                label="Year of graduation (or expected)"
                 required
+                hint={`Type to filter, e.g. "${options.graduation_years.max - 4}", or choose from the list.`}
                 error={fieldErrors.passing_year}
               >
                 {(p) => (
-                  <Input
+                  <YearCombobox
                     {...p}
-                    inputMode="numeric"
-                    maxLength={4}
-                    value={draft.passing_year}
-                    onChange={(e) => {
-                      const v = e.target.value.replace(/\D/g, "").slice(0, 4);
-                      setDraft((d) => ({ ...d, passing_year: v }));
-                      if (v.length === 4) change({ passing_year: v }, { passing_year: Number(v) });
-                    }}
+                    min={options.graduation_years.min}
+                    max={options.graduation_years.max}
+                    value={draft.passing_year ? Number(draft.passing_year) : null}
+                    onChange={(year) => change({ passing_year: String(year) }, { passing_year: year })}
                   />
                 )}
               </Field>
@@ -473,10 +395,10 @@ function Wizard({ profile, options }: { profile: StudentProfile; options: Onboar
               <h3 className="mb-3 text-sm font-semibold">Review</h3>
               <DetailList
                 items={[
-                  { label: "Institution", value: draft.institution?.name || draft.institution_name_other || "—" },
+                  { label: "College", value: normaliseCollege(draft.college_name) || "—" },
                   { label: "Qualification", value: qualification?.label ?? (draft.qualification || "—") },
                   { label: "Specialization", value: draft.specialization || "—" },
-                  { label: "Year of passing", value: draft.passing_year || "—" },
+                  { label: "Year of graduation", value: draft.passing_year || "—" },
                   { label: "Interests", value: draft.career_interests.map(interestLabel).join(", ") || "—" },
                   { label: "Preferred sector", value: sectorLabel ?? "—" },
                 ]}
@@ -496,7 +418,7 @@ function Wizard({ profile, options }: { profile: StudentProfile; options: Onboar
             </Button>
           ) : (
             <Button type="button" size="lg" disabled={completing} onClick={() => void complete()}>
-              {completing ? "Submitting…" : "Complete profile and apply"}
+              {completing ? "Saving…" : "Complete profile and unlock Phase 1"}
             </Button>
           )}
         </div>
@@ -517,7 +439,13 @@ export function OnboardingWizard() {
     return (
       <div className="rounded-xl border border-success/30 bg-success-bg p-5">
         <p className="font-semibold text-success">Your profile is complete.</p>
-        <p className="mt-1 text-sm">Your application is with the admissions team. You&apos;ll see an update on your dashboard.</p>
+        <p className="mt-1 text-sm">
+          Your next step is on your{" "}
+          <Link href="/student/dashboard" className="font-medium text-primary underline underline-offset-2">
+            dashboard
+          </Link>
+          .
+        </p>
       </div>
     );
   }

@@ -51,7 +51,7 @@ def api_settings(db_settings: Settings, tmp_path_factory: pytest.TempPathFactory
     data = db_settings.model_dump()
     data.update(environment=Environment.TEST, db_name=db_settings.db_test_name,
                 email_provider="memory", log_json=False,
-                dev_auto_admit=False, dev_relaxed_auth=False, phase_access_policy="sequential",  # never inherit local .env dev switches
+                admission_mode="manual", dev_relaxed_auth=False, phase_access_policy="sequential",  # admin path; never inherit local .env switches
                 upload_dir=tmp_path_factory.mktemp("uploads"))  # fmt: skip
     return Settings(_env_file=None, **data)
 

@@ -24,7 +24,6 @@ from app.models.phase4 import (
 from app.services import phase4_content as content
 
 DEFAULT_MIN_SESSIONS = 3
-DEFAULT_PER_GROUP = 4
 
 
 @dataclass(slots=True)
@@ -218,20 +217,22 @@ def professional(state: Phase4State) -> ModuleResult:
 
 
 def interview(state: Phase4State, params: dict[str, Any]) -> ModuleResult:
-    per_group = int(params.get("per_group", DEFAULT_PER_GROUP))
-    problems: list[str] = []
-    current = 0
-    for group in content.INTERVIEW_GROUPS:
-        items = [i for i in content.INTERVIEW if i.group == group]
-        valid = sum(1 for i in items if item_problem(i, state.responses.get(i.key)) is None)
-        current += min(valid, per_group)
-        if valid < per_group:
-            problems.append(
-                f"{content.INTERVIEW_GROUP_LABEL[group]} questions: {valid} of {per_group} "
-                "required answers are complete."
-            )
-    target = per_group * len(content.INTERVIEW_GROUPS)
-    return ModuleResult(not problems, current, target, tuple(problems))
+    """Interview Preparation is met once the target job role is saved (Step 1). Questions and
+    answers are prepared outside the platform and never stored. `params` is accepted for the
+    shared evaluator signature; the old `per_group` setting no longer applies."""
+    del params
+    row = state.responses.get(content.JOB_KEYS["role"])
+    if row is not None and job_role_valid(row.response):
+        return ModuleResult(True, 1, 1, ())
+    return ModuleResult(False, 0, 1, ("Save your job details in Interview Preparation, Step 1.",))
+
+
+def job_role_valid(raw: str) -> bool:
+    try:
+        text = clean_text(raw, max_chars=content.JOB_MAX["role"], multiline=False)
+    except TextError:
+        return False
+    return len(text) >= content.JOB_ROLE_MIN
 
 
 def showcase(state: Phase4State) -> ModuleResult:

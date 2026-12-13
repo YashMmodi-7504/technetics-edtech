@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { useStudentPhases } from "@/components/layout/nav";
-import { AdmissionBanner, GuardianConsentBanner, JobReadyBanner, blockedReason, isJobReady } from "@/components/student/gates";
+import { AdmissionBanner, Banner, GuardianConsentBanner, JobReadyBanner, blockedReason, isJobReady } from "@/components/student/gates";
 import { RecentNotificationsCard } from "@/components/notifications/recent-notifications";
 import { JourneyHero, JourneySummaryCard, NextStepCard, PhaseCard, PreferredRoleCard } from "@/components/student/journey";
 import { PageHeader } from "@/components/shared/page-header";
@@ -30,10 +30,27 @@ function AdmittedDashboard({ me }: { me: MeOut }) {
         const phases = [...d.phases].sort((a, b) => a.phase_number - b.phase_number);
         const accessible = new Map((access.data ?? []).map((p) => [p.phase_number, p.accessible ?? p.status !== "locked"]));
         const current = phases.find((p) => p.phase_number === me.student?.current_phase);
+        // Just unlocked: Phase 1 is open and the student hasn't chosen a target role yet.
+        const justUnlocked = !jobReady && current?.phase_number === 1 && current.status === "in_progress" && !d.selected_role;
         return (
           <div className="space-y-7">
             <JourneyHero firstName={firstName} phases={phases} jobReady={jobReady} />
             {jobReady ? <JobReadyBanner /> : null}
+            {justUnlocked ? (
+              <Banner
+                icon={<CheckCircle2 aria-hidden="true" className="size-5 text-success" />}
+                title="Profile completed — Phase 1 is now available"
+                action={
+                  <Button asChild>
+                    <Link href="/student/phase-1">
+                      Start Phase 1 <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                }
+              >
+                Start building your core skills: research your target roles in Phase 1 · Core Skills.
+              </Banner>
+            ) : null}
             <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3">
               <div className="lg:col-span-2">
                 <NextStepCard phase={current} label={d.next_action.label} href={d.next_action.href} jobReady={jobReady} phases={phases} />

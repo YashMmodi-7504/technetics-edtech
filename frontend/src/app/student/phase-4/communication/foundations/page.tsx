@@ -15,7 +15,7 @@ export default function Phase4FoundationsPage() {
     <Phase4Page
       section="communication"
       title="Communication Foundations"
-      description="Fluency, clear pronunciation, voice, calm delivery and professional communication. Speaking practice uses a timer only; nothing is recorded."
+      description="Fluency, clear pronunciation, voice, calm delivery and professional communication. Speaking practice uses a timer, and you can record yourself: recordings stay in this browser and are never uploaded."
     >
       {(data) => (
         <StepLayout

@@ -35,6 +35,12 @@ class EvalResult:
     target: int | None = None
 
 
+# Display titles set in code for requirements whose rule changed without a data migration. The
+# database row keeps its original title until an approved migration updates it.
+TITLE_OVERRIDES: dict[str, str] = {
+    "p4_interview_answers": "Job details saved for interview preparation",
+}
+
 Evaluator = Callable[[AsyncSession, EvalContext, dict[str, Any]], Awaitable[EvalResult]]
 EVALUATORS: dict[str, Evaluator] = {}
 
@@ -66,7 +72,7 @@ async def evaluate(session: AsyncSession, row: StudentPhaseProgress) -> list[dic
         results.append(
             {
                 "code": req.code,
-                "title": req.title,
+                "title": TITLE_OVERRIDES.get(req.code, req.title),
                 "is_mandatory": req.is_mandatory,
                 "met": res.met,
                 "current": res.current,

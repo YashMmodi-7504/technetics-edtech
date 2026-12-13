@@ -100,7 +100,7 @@ export function PhaseCard({ phase, accessible }: { phase: PhaseProgress; accessi
           {locked ? (
             <p className="flex items-center gap-1.5 text-xs font-medium text-text-subtle">
               <Lock aria-hidden="true" className="size-3.5" />
-              {phase.phase_number > 1 ? `Unlocks when Phase ${phase.phase_number - 1} is completed.` : "Unlocks after admission."}
+              {phase.phase_number > 1 ? `Unlocks when Phase ${phase.phase_number - 1} is completed.` : "Unlocks when your profile is complete."}
             </p>
           ) : (
             <div className="space-y-2">

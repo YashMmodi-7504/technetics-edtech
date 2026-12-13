@@ -48,7 +48,7 @@ def test_registration_and_application_create_notifications(client: TestClient, h
     assert welcome["type"] == "account_registered" and welcome["read"] is False
     assert welcome["link_path"] == "/student/onboarding"
     assert unread(client) == 1
-    complete_onboarding(client)  # no DEV_AUTO_ADMIT in tests: the application stays 'applied'
+    complete_onboarding(client)  # ADMISSION_MODE=manual in tests: the application stays 'applied'
     ok(client.post(f"{API}/student/onboarding/complete", headers=csrf(client)))  # repeated
     assert types(client) == Counter({"account_registered": 1, "application_received": 1})
     assert unread(client) == 2

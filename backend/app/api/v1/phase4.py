@@ -18,6 +18,7 @@ Integrity rules enforced here:
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
@@ -201,6 +202,13 @@ def _field_error(field: str, exc: TextError) -> ValidationFailedError:
 def _clean(field: str, raw: str, max_chars: int) -> str:
     try:
         return clean_text(raw, max_chars=max_chars)
+    except TextError as exc:
+        raise _field_error(field, exc) from exc
+
+
+def _clean_line(field: str, raw: str, max_chars: int) -> str:
+    try:
+        return clean_text(raw, max_chars=max_chars, multiline=False)
     except TextError as exc:
         raise _field_error(field, exc) from exc
 
@@ -445,10 +453,23 @@ async def _overview(
         ],
         "requirements": requirements,
         "submission": submission,
-        "storage_note": "Only your written text, ratings and practice log are saved. Nothing is "
-        "recorded or uploaded, and timers run only in your browser.",
+        "interview_job": _job_out(state.responses),
+        "storage_note": "Only your written text, ratings, practice log and target job are saved. "
+        "Voice recordings stay in this browser and are never uploaded, and timers run only in "
+        "your browser.",
         "rules_version": RULES_VERSION,
     }
+
+
+def _job_out(responses: dict[str, Phase4Response]) -> dict[str, Any] | None:
+    """Step 1 of Interview Preparation: the saved target job, or None when no role is saved."""
+    rows = {name: responses.get(key) for name, key in content.JOB_KEYS.items()}
+    role = rows["role"]
+    if role is None:
+        return None
+    out: dict[str, Any] = {name: (r.response if r else "") for name, r in rows.items()}
+    out["updated_at"] = max(r.updated_at for r in rows.values() if r is not None)
+    return out
 
 
 def _project_options(
@@ -642,6 +663,104 @@ async def clear_response(
     if getattr(result, "rowcount", 0):
         await _audit(session, request, principal, enrolment, "phase4.response_cleared",
                      {"item": item.key})  # fmt: skip
+    await session.commit()
+    return await _fresh(session, principal, settings)
+
+
+# --- routes: Interview Preparation, Step 1 (target job) ----------------------------------------
+
+
+class JobIn(BaseModel):
+    """Only the target job is stored. Interview questions and answers never reach the server."""
+
+    model_config = ConfigDict(extra="forbid")
+    role: str = Field(max_length=1000)
+    company: str = Field(default="", max_length=1000)
+    description: str = Field(default="", max_length=8000)
+    details: str = Field(default="", max_length=4000)
+    link: str = Field(default="", max_length=2000)
+
+
+def _job_link(raw: str) -> str:
+    link = raw.strip()
+    if not link:
+        return ""
+    parts = urlsplit(link)
+    if (
+        parts.scheme not in ("https", "http")
+        or not parts.netloc
+        or any(ch.isspace() for ch in link)
+        or len(link) > content.JOB_MAX["link"]
+    ):
+        raise ValidationFailedError(
+            "Enter a full link that starts with https://, or leave it empty.",
+            code="invalid_link",
+            errors=[{"field": "link", "code": "invalid_link",
+                     "message": "Enter a full link that starts with https://, or leave it empty."}],
+        )  # fmt: skip
+    return link
+
+
+@student_router.put("/interview-prep/job")
+async def save_job(
+    body: JobIn,
+    request: Request,
+    principal: Principal = Depends(student_only),
+    session: AsyncSession = Depends(get_session),
+    settings: Settings = Depends(get_settings_dep),
+) -> dict[str, Any]:
+    """Save Step 1. The role is required (2 to 150 characters); every other field is optional
+    and an empty field removes what was saved before."""
+    enrolment, _row = await _context(session, principal, settings, write=True)
+    await _rate_limit(session, principal.id)
+    values: dict[str, str] = {}
+    for name, max_chars, multiline in content.JOB_FIELDS:
+        raw = getattr(body, name)
+        values[name] = (
+            _job_link(raw) if name == "link"
+            else _clean(name, raw, max_chars) if multiline
+            else _clean_line(name, raw, max_chars)
+        )  # fmt: skip
+    if len(values["role"]) < content.JOB_ROLE_MIN:
+        message = "Enter the job role you are preparing for, for example Data Analyst."
+        raise ValidationFailedError(
+            message, code="required",
+            errors=[{"field": "role", "code": "required", "message": message}],
+        )  # fmt: skip
+    for name, text in values.items():
+        key = content.JOB_KEYS[name]
+        existing = await session.get(Phase4Response, (enrolment.id, key))
+        if not text:
+            if existing is not None:
+                await session.delete(existing)
+        elif existing is None:
+            session.add(Phase4Response(enrolment_id=enrolment.id, item_key=key,
+                                       student_id=principal.id, response=text))  # fmt: skip
+        else:
+            existing.response = text
+    await _audit(session, request, principal, enrolment, "phase4.job_saved",
+                 {"fields": sorted(n for n, t in values.items() if t)})  # fmt: skip
+    await session.commit()
+    return await _fresh(session, principal, settings)
+
+
+@student_router.delete("/interview-prep/job")
+async def clear_job(
+    request: Request,
+    principal: Principal = Depends(student_only),
+    session: AsyncSession = Depends(get_session),
+    settings: Settings = Depends(get_settings_dep),
+) -> dict[str, Any]:
+    enrolment, _row = await _context(session, principal, settings, write=True)
+    await _rate_limit(session, principal.id)
+    result = await session.execute(
+        delete(Phase4Response).where(
+            Phase4Response.enrolment_id == enrolment.id,
+            Phase4Response.item_key.in_(tuple(content.JOB_KEYS.values())),
+        )
+    )
+    if getattr(result, "rowcount", 0):
+        await _audit(session, request, principal, enrolment, "phase4.job_cleared")
     await session.commit()
     return await _fresh(session, principal, settings)
 

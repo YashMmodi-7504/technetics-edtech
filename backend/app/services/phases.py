@@ -122,8 +122,9 @@ async def initialize_for_enrolment(
         session,
         enrolment.student_id,
         notifications.Kind.ADMITTED,
-        "Admission confirmed: Phase 1 is open",
-        "Welcome to the programme. Start Phase 1 · Core Skills to research your target roles.",
+        "Phase 1 is now available",
+        "Welcome to the programme. Start Phase 1 · Core Skills to build your core skills and "
+        "research your target roles.",
         dedupe_key=f"admitted:{enrolment.id}",
         link=notifications.PHASE_LINKS[1],
         phase=1,

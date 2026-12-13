@@ -78,9 +78,8 @@ def fill_phase4(c: TestClient) -> None:
         ok(put_response(c, item.key, words(item.min_words)))
     for item in content.QA_PREP:
         ok(put_response(c, item.key, words(item.min_words), question=words(8, "q")))
-    for group in content.INTERVIEW_GROUPS:
-        for item in [i for i in content.INTERVIEW if i.group == group][:4]:
-            ok(put_response(c, item.key, words(item.min_words)))
+    ok(c.put(f"{API}/student/phase-4/interview-prep/job", headers=csrf(c),
+             json={"role": "Data Analyst"}))  # fmt: skip
     for _ in range(3):
         ok(log_session(c), 201)
     ok(put_assessment(c, "final", explain_projects=4))

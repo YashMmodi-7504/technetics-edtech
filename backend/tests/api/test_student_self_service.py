@@ -1,5 +1,6 @@
-"""Student-only development flow: register -> verify -> login -> onboarding -> Phase 1, the
-local-only DEV_AUTO_ADMIT switch, and session persistence past the access-token lifetime."""
+"""Student self-service flow: register -> verify -> login -> profile -> Phase 1 (automatic
+admission on profile completion), profile-field validation, and session persistence past the
+access-token lifetime."""
 
 import uuid
 from collections.abc import Iterator
@@ -8,10 +9,11 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import Environment, Settings
+from app.api.v1.student_account import graduation_year_range
+from app.core.config import Settings
 from app.core.security import create_access_token
 from app.main import create_app
-from app.services.dev_admission import DEV_NOTE
+from app.services.admission import AUTOMATIC_NOTE
 from tests.api.conftest import (
     PASSWORD,
     Harness,
@@ -26,55 +28,151 @@ API = "/api/v1"
 
 
 @pytest.fixture
-def dev_client(api_settings: Settings, clean_db: None) -> Iterator[TestClient]:
-    settings = api_settings.model_copy(update={"dev_auto_admit": True})
+def auto_client(api_settings: Settings, clean_db: None) -> Iterator[TestClient]:
+    """The product default: completing the profile admits the student (the shared `client`
+    fixture pins ADMISSION_MODE=manual so the admin admission path stays covered)."""
+    settings = api_settings.model_copy(update={"admission_mode": "automatic"})
     with TestClient(create_app(settings), raise_server_exceptions=True) as c:
         yield c
 
 
-def test_dev_auto_admit_lets_a_student_reach_phase1_without_staff(
-    dev_client: TestClient, h: Harness
+def test_admission_mode_defaults_to_automatic() -> None:
+    assert Settings.model_fields["admission_mode"].default == "automatic"
+
+
+def test_profile_completion_opens_phase1_without_staff_or_mentor(
+    auto_client: TestClient, h: Harness
 ) -> None:
-    register_student(dev_client, h, "solo@example.com")
-    student = login(dev_client, "solo@example.com")
-    assert dev_client.get(f"{API}/student/phase-1").status_code == 409  # not yet onboarded
-    complete_onboarding(dev_client)
+    register_student(auto_client, h, "solo@example.com")
+    student = login(auto_client, "solo@example.com")
+    assert auto_client.get(f"{API}/student/phase-1").status_code == 409  # not yet onboarded
+    complete_onboarding(auto_client)
 
-    me = dev_client.get(f"{API}/me").json()
+    me = auto_client.get(f"{API}/me").json()
     assert me["student"]["admission_status"] == "admitted"
+    assert me["student"]["admission_mode"] == "automatic"
     assert me["student"]["mentor"] is None
-    overview = dev_client.get(f"{API}/student/phase-1")
+    overview = auto_client.get(f"{API}/student/phase-1")
     assert overview.status_code == 200, overview.text
-    phases = dev_client.get(f"{API}/student/phases").json()
+    phases = auto_client.get(f"{API}/student/phases").json()
     assert [p["status"] for p in phases] == ["in_progress", "locked", "locked", "locked"]
+    dash = auto_client.get(f"{API}/student/dashboard").json()
+    assert dash["next_action"] == {
+        "label": "Continue Phase 1: Core Skills",
+        "href": "/student/phase-1",
+    }
 
-    # Clearly marked and audited as a development admission.
+    # A real, attributed and audited decision; no mentor assignment and no staff record.
     row = h.sql(
         "SELECT status::text, decided_by, decision_note FROM enrolments WHERE student_id = :s",
         {"s": student["id"]},
     )
-    assert row == [("admitted", uuid.UUID(student["id"]), DEV_NOTE)]
+    assert row == [("admitted", uuid.UUID(student["id"]), AUTOMATIC_NOTE)]
+    assert h.sql("SELECT count(*) FROM mentor_assignments")[0][0] == 0
     actions = [a for (a,) in h.sql("SELECT action FROM audit_logs")]
-    assert "admission.dev_auto_admit" in actions
-    # Re-completing onboarding is harmless.
-    r = dev_client.post(f"{API}/student/onboarding/complete", headers=csrf(dev_client))
+    assert "admission.automatic" in actions
+    titles = [t for (t,) in h.sql("SELECT title FROM notifications")]
+    assert "Phase 1 is now available" in titles and "Profile received" not in titles
+    # Persisted: a new request (as after a page refresh) still sees Phase 1 open, and
+    # re-completing the profile is harmless (no second set of phase rows).
+    assert auto_client.get(f"{API}/student/phase-1").status_code == 200
+    r = auto_client.post(f"{API}/student/onboarding/complete", headers=csrf(auto_client))
     assert r.status_code == 200
     assert h.sql("SELECT count(*) FROM student_phase_progress")[0][0] == 4
+    assert h.sql("SELECT count(*) FROM enrolments")[0][0] == 1
 
 
-def test_without_the_flag_admission_still_requires_an_admin(client: TestClient, h: Harness) -> None:
+def test_incomplete_profile_cannot_open_phase1(auto_client: TestClient, h: Harness) -> None:
+    register_student(auto_client, h, "partial@example.com")
+    login(auto_client, "partial@example.com")
+    r = auto_client.patch(f"{API}/student/profile", headers=csrf(auto_client),
+                          json={"institution_name_other": "Example College", "qualification": "btech"})  # fmt: skip
+    assert r.status_code == 200, r.text
+    r = auto_client.post(f"{API}/student/onboarding/complete", headers=csrf(auto_client))
+    assert r.status_code == 422
+    missing = {e["field"] for e in r.json()["errors"]}
+    assert {"specialization", "passing_year", "preferred_sector"} <= missing
+    assert h.sql("SELECT count(*) FROM enrolments")[0][0] == 0
+    assert h.sql("SELECT count(*) FROM student_phase_progress")[0][0] == 0
+    assert auto_client.get(f"{API}/student/phase-1").status_code == 409
+    assert auto_client.get(f"{API}/student/phases").json() == []
+
+
+def test_manual_mode_still_requires_an_admin(client: TestClient, h: Harness) -> None:
     register_student(client, h, "waiting@example.com")
     login(client, "waiting@example.com")
     complete_onboarding(client)
-    assert client.get(f"{API}/me").json()["student"]["admission_status"] == "applied"
+    me = client.get(f"{API}/me").json()["student"]
+    assert me["admission_status"] == "applied" and me["admission_mode"] == "manual"
     r = client.get(f"{API}/student/phase-1")
     assert r.status_code == 409 and r.json()["code"] == "not_admitted"
 
 
-@pytest.mark.parametrize("env", [Environment.STAGING, Environment.PRODUCTION])
-def test_dev_auto_admit_is_refused_outside_local(env: Environment) -> None:
-    with pytest.raises(ValueError, match="DEV_AUTO_ADMIT"):
-        Settings(_env_file=None, environment=env, dev_auto_admit=True)  # type: ignore[call-arg]
+def test_student_left_applied_is_admitted_by_resubmitting(
+    client: TestClient, auto_client: TestClient, h: Harness
+) -> None:
+    """A profile completed while admission was manual opens Phase 1 once automatic admission is
+    on, through the same idempotent endpoint (the dashboard's "Open Phase 1" action)."""
+    register_student(client, h, "legacy@example.com")
+    login(client, "legacy@example.com")
+    complete_onboarding(client)  # manual mode: stays 'applied'
+    login(auto_client, "legacy@example.com")
+    dash = auto_client.get(f"{API}/student/dashboard").json()
+    assert dash["next_action"]["label"] == "Open Phase 1"
+    r = auto_client.post(f"{API}/student/onboarding/complete", headers=csrf(auto_client))
+    assert r.status_code == 200, r.text
+    assert auto_client.get(f"{API}/me").json()["student"]["admission_status"] == "admitted"
+    assert auto_client.get(f"{API}/student/phase-1").status_code == 200
+
+
+def test_college_name_is_free_text_trimmed_and_validated(client: TestClient, h: Harness) -> None:
+    register_student(client, h, "college@example.com")
+    login(client, "college@example.com")
+
+    def patch(name: object) -> object:
+        return client.patch(f"{API}/student/profile", headers=csrf(client),
+                            json={"institution_name_other": name})  # fmt: skip
+
+    r = patch("   Indian   Institute of  Technology,\tBombay  ")
+    assert r.status_code == 200, r.text
+    assert r.json()["institution_name_other"] == "Indian Institute of Technology, Bombay"
+    assert r.json()["institution"] is None
+    for name in ("Université de Montréal", "St. Xavier's College (Autonomous), Mumbai", "東京大学"):
+        r = patch(name)
+        assert r.status_code == 200, (name, r.text)
+        assert r.json()["institution_name_other"] == name
+    r = patch("Pasted\nCollege\r\nof Arts")
+    assert r.status_code == 200 and r.json()["institution_name_other"] == "Pasted College of Arts"
+    for bad in ("  ", "A", "12345", "Bell\x07College", "x" * 201):
+        r = patch(bad)
+        assert r.status_code == 422, (bad, r.text)
+        assert r.json()["errors"][0]["field"].endswith("institution_name_other")
+    # Rejected values change nothing: the last valid name is what a fresh request reads back.
+    assert (
+        client.get(f"{API}/student/profile").json()["institution_name_other"]
+        == "Pasted College of Arts"
+    )
+
+
+def test_graduation_year_window(client: TestClient, h: Harness) -> None:
+    register_student(client, h, "year@example.com")
+    login(client, "year@example.com")
+    first, last = graduation_year_range()
+    options = client.get(f"{API}/reference/onboarding-options").json()
+    assert options["graduation_years"] == {"min": first, "max": last}
+    for year in (first, last):
+        r = client.patch(
+            f"{API}/student/profile", headers=csrf(client), json={"passing_year": year}
+        )
+        assert r.status_code == 200, r.text
+        assert r.json()["passing_year"] == year
+    for year in (first - 1, last + 1):
+        r = client.patch(
+            f"{API}/student/profile", headers=csrf(client), json={"passing_year": year}
+        )
+        assert r.status_code == 422, r.text
+        assert f"between {first} and {last}" in r.text
+    assert client.get(f"{API}/student/profile").json()["passing_year"] == last
 
 
 def test_registration_rejects_duplicates_and_invalid_input(client: TestClient, h: Harness) -> None:

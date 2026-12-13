@@ -7,7 +7,8 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import Principal, get_principal, get_session, require_csrf
+from app.api.deps import Principal, get_principal, get_session, get_settings_dep, require_csrf
+from app.core.config import Settings
 from app.core.errors import NotFoundError
 from app.models import AuthSession, User
 from app.schemas.auth import MeOut, SessionOut
@@ -21,12 +22,14 @@ router = APIRouter(
 
 @router.get("", response_model=MeOut)
 async def me(
-    principal: Principal = Depends(get_principal), session: AsyncSession = Depends(get_session)
+    principal: Principal = Depends(get_principal),
+    session: AsyncSession = Depends(get_session),
+    settings: Settings = Depends(get_settings_dep),
 ) -> MeOut:
     user = await session.get(User, principal.id)
     if user is None:
         raise NotFoundError("Not found.")
-    return await accounts.build_me(session, user)
+    return await accounts.build_me(session, user, settings)
 
 
 @router.get("/sessions")

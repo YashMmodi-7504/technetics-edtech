@@ -41,7 +41,7 @@ export function useSectionB(): SectionB {
         href: PHASE4_HREF.interviewPrep,
         tab: "B · Interview Preparation",
         title: "Section B · Interview Preparation",
-        summary: "Get 100 interview questions for your target job, prepare your own answers, track your preparation and apply.",
+        summary: "Five steps: save your target job, get 100 interview questions from an AI tool of your choice, prepare your own answers and apply.",
       }
     : {
         integrated: false,
@@ -129,7 +129,7 @@ export function Phase4Tabs({ data }: { data: Phase4Overview }) {
           marker: allMet(data, (k) => COMMUNICATION_MODULES.has(k)) ? tick : undefined,
         },
         b.integrated
-          ? { href: b.href, label: b.tab, matchPrefix: true }
+          ? { href: b.href, label: b.tab, matchPrefix: true, marker: allMet(data, (k) => k === "interview") ? tick : undefined }
           : {
               href: b.href,
               label: b.tab,
@@ -239,6 +239,7 @@ function ModuleLink({ m }: { m: Phase4Overview["modules"][number] }) {
 /** The six module requirements, each evaluated on the server, grouped by section. */
 export function StatusPanel({ data }: { data: Phase4Overview }) {
   const b = useSectionB();
+  const jobSaved = data.modules.some((m) => m.key === "interview" && m.met);
   const groups = [
     { key: "a", title: "Section A · Communication Excellence", modules: data.modules.filter((m) => COMMUNICATION_MODULES.has(m.key)) },
     ...(b.integrated ? [] : [{ key: "b", title: b.title, modules: data.modules.filter((m) => !COMMUNICATION_MODULES.has(m.key)) }]),
@@ -262,14 +263,14 @@ export function StatusPanel({ data }: { data: Phase4Overview }) {
           <div>
             <h3 className="mb-2 text-sm font-semibold text-muted-foreground">{b.title}</h3>
             <Link
-              href={b.href}
+              href={jobSaved ? b.href : `${b.href}/job`}
               className="block rounded-xl border bg-white px-4 py-3 transition-[border-color,box-shadow] duration-150 hover:border-primary/35 hover:shadow-card sm:max-w-md"
             >
               <span className="flex items-center gap-1.5 text-sm font-medium">
-                <Circle aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                {jobSaved ? <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-success" /> : <Circle aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
                 Interview Preparation
               </span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">Seven steps · progress is not saved yet</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{jobSaved ? "Job details saved for interview preparation" : "Save your job details in Step 1"}</span>
             </Link>
           </div>
         ) : null}

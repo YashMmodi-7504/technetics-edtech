@@ -99,6 +99,7 @@ function overview(patch: Partial<Phase4Overview> = {}): Phase4Overview {
     ],
     requirements: [],
     submission: { state: "incomplete", message: "0 of 6 modules are complete. Finish the rest to submit." },
+    interview_job: null,
     storage_note: "Only your written text, ratings and practice log are saved. Nothing is recorded or uploaded.",
   };
   return { ...base, ...patch };
@@ -369,7 +370,18 @@ describe("Phase 4 two-section structure (G3)", () => {
   });
 
   it("the five old module URLs redirect (307) to their new places; Interview Q&A keeps its URL", async () => {
-    const redirects = await nextConfig.redirects!();
+    const all = await nextConfig.redirects!();
+    const redirects = all.filter((r) => !r.source.includes("/interview-prep/"));
+    // Earlier Interview Preparation step URLs (seven steps) point to the five-step pages.
+    expect(all.filter((r) => r.source.includes("/interview-prep/")).map((r) => [r.source.replace("/student/phase-4/interview-prep", ""), r.destination.replace("/student/phase-4/interview-prep", ""), r.permanent])).toEqual([
+      ["/target", "/job", false],
+      ["/ai-tool", "/llm", false],
+      ["/questions", "/prompt", false],
+      ["/answers", "/prepare", false],
+      ["/progress", "/prepare", false],
+      ["/companies", "/apply", false],
+      ["/resources", "", false],
+    ]);
     expect(redirects.map((r) => [r.source, r.destination, "permanent" in r ? r.permanent : undefined])).toEqual([
       ["/student/phase-4/introduction", "/student/phase-4/communication/introduction", false],
       ["/student/phase-4/project-stories", "/student/phase-4/communication/project-stories", false],
@@ -420,7 +432,7 @@ describe("Phase 4A · Communication Excellence learning experience", () => {
     expect(stepNav()).toEqual(["/student/phase-4/communication/project-stories", "/student/phase-4/communication/showcase"]);
   });
 
-  it("Showcase is the final step: recording is only a placeholder, the microphone is never used, and Submit stays", async () => {
+  it("Showcase is the final step: the voice recorder sits beside the timer, the microphone is not used until Start Recording, and Submit stays", async () => {
     const getUserMedia = vi.fn();
     vi.stubGlobal("navigator", { ...navigator, mediaDevices: { getUserMedia } });
     nav.pathname = "/student/phase-4/communication/showcase";
@@ -428,8 +440,11 @@ describe("Phase 4A · Communication Excellence learning experience", () => {
     renderPage(<ShowcasePage />);
     expect(await screen.findByText("Step A4 of 4 · Communication Excellence")).toBeInTheDocument();
     expect(screen.getByText("Complete")).toBeInTheDocument();
-    expect(screen.getByText("Voice recording: coming in a later stage")).toBeInTheDocument();
-    expect(screen.getByText(/does not use your microphone, and no audio is captured or stored/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Record Your Speech" })).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-voice-recorder]")).toHaveLength(1);
+    expect(screen.getByText(/Your recording is saved only in this browser on this device and is never uploaded\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /pause|resume/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Full rehearsal (5–7 minutes)" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Submit Phase 4" })).toBeInTheDocument();
     expect(screen.getByText("Final self-assessment")).toBeInTheDocument();
     expect(stepNav()).toEqual(["/student/phase-4/communication/foundations", "/student/phase-4/interview"]);
@@ -553,9 +568,9 @@ describe("Section B: Interview Preparation integrated behind the release guard",
     renderOpen(<OverviewPage />);
     const sections = await screen.findByRole("list", { name: "Phase 4 sections" });
     expect(within(sections).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/student/phase-4/communication", IP]);
-    expect(within(sections).getByRole("link", { name: /Section B · Interview Preparation/ })).toHaveTextContent("Seven steps · progress is not saved yet");
+    expect(within(sections).getByRole("link", { name: /Section B · Interview Preparation/ })).toHaveTextContent("Five steps · start by saving your job details");
     expect(screen.getByText("Section B · Interview Preparation", { selector: "h3" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Interview Preparation/ })).toHaveAttribute("href", IP);
+    expect(screen.getByRole("link", { name: /^Interview Preparation/ })).toHaveAttribute("href", `${IP}/job`);
     expect(document.body).not.toHaveTextContent("Interview Q&A");
     expect(document.body).not.toHaveTextContent(/of 12/);
     expect(Array.from(document.querySelectorAll("a")).map((a) => a.getAttribute("href"))).not.toContain("/student/phase-4/interview");
@@ -569,7 +584,7 @@ describe("Section B: Interview Preparation integrated behind the release guard",
   it("overview: once Section A is complete, Continue goes to Interview Preparation, not the old Q&A", async () => {
     route(aDone());
     renderOpen(<OverviewPage />);
-    expect(await screen.findByRole("link", { name: /Continue: Interview Preparation/ })).toHaveAttribute("href", IP);
+    expect(await screen.findByRole("link", { name: /Continue: Interview Preparation/ })).toHaveAttribute("href", `${IP}/job`);
   });
 
   it("Section A: the landing and the last step lead to Section B · Interview Preparation", async () => {

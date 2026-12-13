@@ -334,7 +334,8 @@ async def phase4_professional(
 async def phase4_interview(
     session: AsyncSession, ctx: EvalContext, params: dict[str, Any]
 ) -> EvalResult:
-    """Met when each group (technical, project, behavioural) has `per_group` valid answers."""
+    """Met when the target job role is saved in Interview Preparation, Step 1. Interview
+    questions and answers are prepared outside the platform and are never stored."""
     return await _phase4_result(session, ctx, "interview", params)
 
 

@@ -107,6 +107,8 @@ class StudentMeOut(BaseModel):
     guardian_consent_status: str | None
     onboarding_completed: bool
     admission_status: str | None
+    # "automatic": completing the profile opens Phase 1; "manual": an admin decides.
+    admission_mode: Literal["automatic", "manual"]
     current_phase: int | None
     mentor: UserRefOut | None
 

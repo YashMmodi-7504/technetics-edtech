@@ -425,11 +425,3 @@ export const LEARNING: Record<StepKey, StepLearning> = {
   },
 };
 
-/** Shown in Showcase only. Recording is a later stage (Phase 4C, gate G6) and is not active now. */
-export const RECORDING_PLACEHOLDER = {
-  title: "Voice recording: coming in a later stage",
-  body:
-    "A later update may let you record a rehearsal on your own device and play it back. It is not available yet: this " +
-    "page does not use your microphone, and no audio is captured or stored. For now, rehearse aloud with the timer, or " +
-    "ask a friend or mentor to listen and give feedback.",
-};

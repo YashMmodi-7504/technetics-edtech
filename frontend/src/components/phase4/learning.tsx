@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, CircleDashed, Clock, Lightbulb, ListChecks, Mic, Target, ThumbsUp, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, CircleDashed, Clock, Lightbulb, ListChecks, Target, ThumbsUp, TriangleAlert } from "lucide-react";
 import { cn } from "cn";
-import { SectionCard } from "@/components/shared/page-header";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import type { Phase4Overview } from "@/lib/api/phase4";
-import { LEARNING, RECORDING_PLACEHOLDER, type Exercise, type Guide, type StepKey } from "./learning-content";
+import { LEARNING, type Exercise, type Guide, type StepKey } from "./learning-content";
 import { COMMUNICATION_STEPS, PHASE4_HREF, useSectionB } from "./shared";
 
 type StepState = "complete" | "in_progress" | "not_started";
@@ -219,23 +218,6 @@ export function ExerciseList({ exercises, label }: { exercises: Exercise[]; labe
       </ul>
       <p className="text-xs text-muted-foreground">These exercises are practice aloud and are not saved. What you write in the forms on this page is saved to your account.</p>
     </>
-  );
-}
-
-/** Showcase only: explains that recording is a later stage. Never touches the microphone. */
-export function RecordingPlaceholder() {
-  return (
-    <SectionCard>
-      <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-          <Mic aria-hidden="true" className="size-5" />
-        </span>
-        <div className="space-y-1">
-          <p className="font-semibold">{RECORDING_PLACEHOLDER.title}</p>
-          <p className="text-sm text-muted-foreground">{RECORDING_PLACEHOLDER.body}</p>
-        </div>
-      </div>
-    </SectionCard>
   );
 }
 

@@ -279,7 +279,8 @@ export function TextResponse({
 }
 
 /**
- * A practice timer that runs only in the browser (no microphone, camera or recording).
+ * A practice timer that runs only in the browser. It never uses the microphone or camera; voice
+ * recording is a separate, opt-in component (`./voice-recorder`).
  * Elapsed time is measured from timestamps, so it stays accurate if the tab is throttled.
  */
 export function PracticeTimer({

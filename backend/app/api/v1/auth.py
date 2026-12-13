@@ -250,7 +250,7 @@ async def register(
         "Welcome to Technetics EdTech",
         "We have asked your guardian for consent. You can continue once it is granted."
         if minor
-        else "Your account is ready. Complete your profile to apply for the programme.",
+        else "Your account is ready. Complete your profile to unlock Phase 1.",
         dedupe_key="account_registered",
         link="/student/onboarding",
     )
@@ -495,7 +495,7 @@ async def login(
         actor_role=user.role,
         ip_address=client_ip(request),
     )
-    me = await accounts.build_me(session, user)
+    me = await accounts.build_me(session, user, settings)
     await session.commit()
     return me
 
@@ -755,6 +755,6 @@ async def accept_invitation(
         actor_role=user.role,
         ip_address=client_ip(request),
     )
-    me = await accounts.build_me(session, user)
+    me = await accounts.build_me(session, user, settings)
     await session.commit()
     return me

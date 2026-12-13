@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
-import { Award, CheckCircle2, ClipboardList, Hourglass, Lock, MailCheck, ShieldAlert } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, ClipboardList, Hourglass, Lock, MailCheck, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingSkeleton } from "@/components/shared/states";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -12,7 +12,7 @@ import { api, errorMessage } from "@/lib/api/client";
 import { useApiQuery } from "@/lib/api/hooks";
 import type { MeOut, StudentGuardianConsent } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
-import { useMe } from "@/lib/hooks/use-me";
+import { meQueryKey, useMe } from "@/lib/hooks/use-me";
 
 function Banner({
   icon,
@@ -83,6 +83,25 @@ export function GuardianConsentBanner() {
   );
 }
 
+/** Re-submits a completed profile (idempotent); with automatic admission this opens Phase 1. */
+function OpenPhaseOneButton() {
+  const queryClient = useQueryClient();
+  const open = useMutation({
+    mutationFn: () => api.post("/student/onboarding/complete"),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: meQueryKey });
+      await queryClient.invalidateQueries({ queryKey: ["student"] });
+      toast.success("Profile completed — Phase 1 is now available.");
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  return (
+    <Button onClick={() => open.mutate()} disabled={open.isPending}>
+      {open.isPending ? "Opening…" : "Open Phase 1"} <ArrowRight aria-hidden="true" />
+    </Button>
+  );
+}
+
 export function AdmissionBanner({ me }: { me: MeOut }) {
   const s = me.student;
   if (!s) return null;
@@ -90,14 +109,15 @@ export function AdmissionBanner({ me }: { me: MeOut }) {
     return (
       <Banner
         icon={<ClipboardList aria-hidden="true" className="size-5 text-primary" />}
-        title="Complete your profile to apply"
+        title="Complete your profile to unlock Phase 1"
         action={
           <Button asChild>
-            <Link href="/student/onboarding">Continue onboarding</Link>
+            <Link href="/student/onboarding">Continue profile</Link>
           </Button>
         }
       >
-        Three short steps about your education and interests. Your answers save automatically.
+        Three short steps about your education and interests. Your answers save automatically, and Phase 1 · Core
+        Skills opens as soon as your profile is complete.
       </Banner>
     );
   }
@@ -109,14 +129,28 @@ export function AdmissionBanner({ me }: { me: MeOut }) {
       </Banner>
     );
   }
+  if (s.admission_status === "on_hold") {
+    return (
+      <Banner icon={<Hourglass aria-hidden="true" className="size-5 text-primary" />} title="Your application is on hold">
+        The Technetics team has put your application on hold. They&apos;ll contact you if anything else is needed.
+      </Banner>
+    );
+  }
+  if (s.admission_mode === "automatic") {
+    // Profile completed before automatic admission was switched on: one click opens Phase 1.
+    return (
+      <Banner
+        icon={<CheckCircle2 aria-hidden="true" className="size-5 text-success" />}
+        title="Your profile is complete"
+        action={<OpenPhaseOneButton />}
+      >
+        Phase 1 · Core Skills is ready for you. Open it to start building your core skills.
+      </Banner>
+    );
+  }
   return (
-    <Banner
-      icon={<Hourglass aria-hidden="true" className="size-5 text-primary" />}
-      title={s.admission_status === "on_hold" ? "Your application is on hold" : "Awaiting admission"}
-    >
-      {s.admission_status === "on_hold"
-        ? "The admissions team has put your application on hold. They'll contact you if anything else is needed."
-        : "Your profile is complete and your application is with the Technetics admissions team. Once you're admitted and assigned a mentor, Phase 1 unlocks."}
+    <Banner icon={<Hourglass aria-hidden="true" className="size-5 text-primary" />} title="Profile submitted">
+      Your profile is complete and is with the Technetics team. Phase 1 opens as soon as your place is confirmed.
     </Banner>
   );
 }
@@ -206,7 +240,7 @@ export function AdmittedOnly({ children }: { children: ReactNode }) {
   if (reason === "admission")
     return (
       <>
-        <h1 className="sr-only">Admission needed</h1>
+        <h1 className="sr-only">Phase 1 is not open yet</h1>
         <AdmissionBanner me={me.data} />
       </>
     );
