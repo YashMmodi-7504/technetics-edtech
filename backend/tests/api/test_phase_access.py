@@ -84,8 +84,8 @@ def test_open_policy_is_allowed_outside_production(env: Environment) -> None:
     assert s.phase_access_policy == "open"
 
 
-def test_open_policy_is_refused_in_production() -> None:
-    with pytest.raises(ValueError, match="PHASE_ACCESS_POLICY=open is not allowed in production"):
+def test_open_policy_is_refused_in_production_without_acknowledgement() -> None:
+    with pytest.raises(ValueError, match="PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION=true"):
         Settings(  # type: ignore[call-arg]
             _env_file=None,
             environment=Environment.PRODUCTION,

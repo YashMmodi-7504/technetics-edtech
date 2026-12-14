@@ -43,10 +43,13 @@ Access and completion stay separate. `open` never changes a phase's status, prog
 
 Fail-safe rules:
 - A missing or unrecognised value means `sequential`, and a warning is logged.
-- `open` is honoured only when `ENVIRONMENT` is set explicitly to `local`, `test` or `staging`. An unset `ENVIRONMENT` keeps `sequential`.
-- With `ENVIRONMENT=production`, the API refuses to start when the policy is `open`.
+- `open` is honoured only when `ENVIRONMENT` is set explicitly. An unset `ENVIRONMENT` keeps `sequential`.
+- With `ENVIRONMENT=production`, `open` also needs `PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION=true`. Without it, the API refuses to start, and Render keeps the previous version live. The acknowledgement on its own opens nothing.
+- The policy in effect is logged at start-up as the event `phase_access_policy`, with `policy` and `environment` fields.
 
-Students cannot change the policy: it is read only from the server's environment. To turn temporary access off, remove `PHASE_ACCESS_POLICY` or set it to `sequential`, then restart the API. No data needs repairing.
+There is no expiry: `open` stays in effect until the setting is changed.
+
+Students cannot change the policy: it is read only from the server's environment. To turn temporary access off, set `PHASE_ACCESS_POLICY=sequential` (or remove it), then let the API restart. You can also remove `PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION`. The frontend needs no redeployment, because it follows the server's decision. No data needs repairing.
 
 Authentication, student ownership, staff permissions and the submission and assessment rules apply in both modes.
 

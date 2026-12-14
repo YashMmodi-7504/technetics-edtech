@@ -23,7 +23,7 @@ from app.api.v1 import (
 )
 from app.core.config import Environment, Settings, get_settings
 from app.core.errors import register_error_handlers
-from app.core.logging import configure_logging
+from app.core.logging import configure_logging, get_logger
 from app.db.session import create_engine, create_sessionmaker, database_readiness_check
 from app.middleware.request_context import RequestContextMiddleware, SecurityHeadersMiddleware
 
@@ -31,6 +31,12 @@ from app.middleware.request_context import RequestContextMiddleware, SecurityHea
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, settings.log_json)
+    # The phase access policy in effect, so a deployment can be checked from its start-up log.
+    get_logger(__name__).info(
+        "phase_access_policy",
+        policy=settings.phase_access_policy,
+        environment=settings.environment.value,
+    )
 
     # The database is optional at construction time so unit tests can build the app without
     # one; when configured, readiness reports its health and the pool is closed on shutdown.

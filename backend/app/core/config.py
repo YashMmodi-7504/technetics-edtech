@@ -45,6 +45,8 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
+        # A start-up error must never echo the raw settings (passwords and keys) into logs.
+        hide_input_in_errors=True,
     )
 
     environment: Environment = Environment.LOCAL
@@ -115,11 +117,14 @@ class Settings(BaseSettings):
     dev_relaxed_auth: bool = False
     # Which phases an admitted student may open (doc phase-2-implementation-plan.md §3).
     # "sequential" (the default): only unlocked phases (status != locked). "open" (alias
-    # "all_open"): all four phases, for temporary testing in local, test or staging. Fail-safe
-    # rules: a missing or unrecognised value means sequential; "open" also falls back to
-    # sequential unless ENVIRONMENT is set explicitly; production refuses to start with "open".
-    # The policy never changes phase status, completion logic or data.
+    # "all_open"): all four phases. Fail-safe rules: a missing or unrecognised value means
+    # sequential; "open" also falls back to sequential unless ENVIRONMENT is set explicitly;
+    # production refuses to start with "open" unless PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION=true
+    # acknowledges it (a deliberate, temporary owner decision, with no expiry: it stays until the
+    # policy is set back to sequential). The policy never changes phase status, completion logic
+    # or data, and never relaxes authentication, ownership or role checks.
     phase_access_policy: Literal["sequential", "open"] = "sequential"
+    phase_access_allow_open_in_production: bool = False
 
     @field_validator("phase_access_policy", mode="before")
     @classmethod
@@ -135,10 +140,14 @@ class Settings(BaseSettings):
         local = self.environment in (Environment.LOCAL, Environment.TEST)
         if self.dev_relaxed_auth and not local:
             raise ValueError("DEV_RELAXED_AUTH is only allowed when ENVIRONMENT is local or test")
-        if self.phase_access_policy == "open" and self.environment is Environment.PRODUCTION:
+        if (
+            self.phase_access_policy == "open"
+            and self.environment is Environment.PRODUCTION
+            and not self.phase_access_allow_open_in_production
+        ):
             raise ValueError(
-                "PHASE_ACCESS_POLICY=open is not allowed in production (phases stay sequential "
-                "until Technetics approves otherwise)"
+                "PHASE_ACCESS_POLICY=open in production also needs "
+                "PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION=true (otherwise phases stay sequential)"
             )
         if self.phase_access_policy == "open" and "environment" not in self.model_fields_set:
             # ENVIRONMENT defaults to local, so an unset value cannot tell staging from
