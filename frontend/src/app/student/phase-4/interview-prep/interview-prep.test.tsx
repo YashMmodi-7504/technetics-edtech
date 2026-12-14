@@ -256,7 +256,12 @@ describe("step 1 · Add Your Job Opportunity", () => {
     renderPage(<JobPage />);
     expect(await screen.findByText("AI Engineer")).toBeInTheDocument();
     expect(screen.getByText("Two interview rounds.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /careers\.example\.org/ })).toHaveAttribute("target", "_blank");
+    // Exact match on the saved link (not a partial pattern): the anchor must point to exactly that address,
+    // open in a new tab and not expose this page to the opened site.
+    const applicationLink = screen.getByRole("link", { name: `${JOB.link} (opens in a new tab)` });
+    expect(applicationLink).toHaveAttribute("href", JOB.link);
+    expect(applicationLink).toHaveAttribute("target", "_blank");
+    expect(applicationLink).toHaveAttribute("rel", "noopener noreferrer");
     fireEvent.click(screen.getByRole("button", { name: /Edit Details/ }));
     expect(screen.getByLabelText(/Role \/ designation/)).toHaveValue("AI Engineer");
     expect(screen.getByLabelText(/Company/)).toHaveValue("Example Analytics");
