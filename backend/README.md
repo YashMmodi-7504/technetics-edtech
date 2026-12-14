@@ -35,7 +35,20 @@ Then start the frontend with `npm run dev` in `frontend/` (http://localhost:3000
 
 `ADMISSION_MODE=automatic` (the default) opens Phase 1 as soon as a student completes their profile, with no staff decision and no mentor. Set `ADMISSION_MODE=manual` to have an admin admit each student instead.
 
-To open all four phases for local testing, start the API with `PHASE_ACCESS_POLICY=open`; remove it (or set `sequential`) to turn it off again. `PHASE_ACCESS_POLICY=open` (local/test/staging only; refused in production) lets admitted students open all four phases for testing; the default `sequential` opens a phase only once it is unlocked.
+### Phase access (`PHASE_ACCESS_POLICY`)
+- `sequential` (the default): an admitted student can open a phase only once it is unlocked, that is, after the previous phase is completed.
+- `open` (alias `all_open`): temporary all-phase access. An admitted student can open all four phases directly, in any order.
+
+Access and completion stay separate. `open` never changes a phase's status, progress, review history or admission. Each phase still checks its own submissions and assessments, and a phase can be *completed* only after the previous one is completed. Work saved earlier counts once it is.
+
+Fail-safe rules:
+- A missing or unrecognised value means `sequential`, and a warning is logged.
+- `open` is honoured only when `ENVIRONMENT` is set explicitly to `local`, `test` or `staging`. An unset `ENVIRONMENT` keeps `sequential`.
+- With `ENVIRONMENT=production`, the API refuses to start when the policy is `open`.
+
+Students cannot change the policy: it is read only from the server's environment. To turn temporary access off, remove `PHASE_ACCESS_POLICY` or set it to `sequential`, then restart the API. No data needs repairing.
+
+Authentication, student ownership, staff permissions and the submission and assessment rules apply in both modes.
 
 Use a real-looking domain for local test accounts. The email validator rejects reserved domains such as `.test`, `.local` and `.invalid`.
 

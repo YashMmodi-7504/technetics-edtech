@@ -94,7 +94,8 @@ describe("Phase 2 overview", () => {
     expect(screen.getByText("SQL · Python")).toBeInTheDocument();
     expect(screen.getByText(/only suggestions/)).toBeInTheDocument();
     expect(screen.getByText(/Example only/)).toBeInTheDocument();
-    expect(screen.getByText(/All phases are open for testing/)).toBeInTheDocument();
+    expect(screen.getByText(/All four phases are open/)).toBeInTheDocument();
+    expect(screen.queryByText(/for testing/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /set up my project/i })).toHaveAttribute("href", "/student/phase-2/project");
   });
 

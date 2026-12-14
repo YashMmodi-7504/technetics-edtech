@@ -1,9 +1,10 @@
-import { Check, Clock, Lock, AlertTriangle, CircleDot } from "lucide-react";
+import { Check, Clock, Lock, AlertTriangle, CircleDot, Unlock } from "lucide-react";
 import { cn } from "cn";
 import { PhaseIconTile } from "@/components/shared/phase-theme";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import type { PhaseProgress, PhaseStatus } from "@/lib/api/types";
 import { humanize } from "@/lib/format";
+import { isOpenedEarly } from "@/lib/phase-access";
 
 const ICONS: Record<PhaseStatus, typeof Check> = {
   locked: Lock,
@@ -27,9 +28,11 @@ export function PhaseStepper({ phases, className }: { phases: PhaseProgress[]; c
   return (
     <ol className={cn("grid gap-3 sm:grid-cols-2 lg:grid-cols-4", className)} aria-label="Programme phases">
       {sorted.map((phase) => {
-        const Icon = ICONS[phase.status] ?? CircleDot;
+        // Opened by the all-phase access policy while still locked in the sequence: shown as open.
+        const openedEarly = isOpenedEarly(phase);
+        const Icon = openedEarly ? Unlock : (ICONS[phase.status] ?? CircleDot);
         const current = phase.status === "in_progress" || phase.status === "changes_requested";
-        const locked = phase.status === "locked";
+        const locked = phase.status === "locked" && !openedEarly;
         return (
           <li
             key={phase.phase_number}
@@ -41,7 +44,7 @@ export function PhaseStepper({ phases, className }: { phases: PhaseProgress[]; c
           >
             <div className="flex items-start justify-between gap-2">
               <PhaseIconTile phase={phase.phase_number} className={cn("size-10", locked && "opacity-55")} />
-              <span className={cn("flex size-6 items-center justify-center rounded-full", DOT[phase.status])} aria-hidden="true">
+              <span className={cn("flex size-6 items-center justify-center rounded-full", openedEarly ? "bg-primary-soft text-primary" : DOT[phase.status])} aria-hidden="true">
                 <Icon className="size-3.5" strokeWidth={2.5} />
               </span>
             </div>
@@ -49,11 +52,11 @@ export function PhaseStepper({ phases, className }: { phases: PhaseProgress[]; c
               <p className="text-eyebrow text-text-subtle">Phase {phase.phase_number}</p>
               <p className="text-card-title leading-tight">{phase.name}</p>
               <p className="text-xs font-medium text-muted-foreground">
-                {humanize(phase.status)}
-                {phase.status !== "locked" ? ` · ${Math.round(phase.progress_pct)}%` : ""}
+                {openedEarly ? "Open" : humanize(phase.status)}
+                {!locked ? ` · ${Math.round(phase.progress_pct)}%` : ""}
               </p>
             </div>
-            {phase.status !== "locked" ? (
+            {!locked ? (
               <ProgressBar
                 value={phase.progress_pct}
                 label={`Phase ${phase.phase_number} progress`}

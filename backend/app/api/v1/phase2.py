@@ -655,8 +655,8 @@ async def _completion(session: AsyncSession, enrolment_id: uuid.UUID) -> dict[st
         # Reachable through the access policy, but not unlocked in the phase sequence.
         state = "ready_not_eligible"
         message = (
-            "All completion criteria are met. Phase 2 can be submitted once it is unlocked in the "
-            "phase sequence (it is open for testing, not yet unlocked)."
+            "All completion criteria are met. Phase 2 can be submitted once Phase 1 is completed. "
+            "Your work here is saved until then."
         )
     else:
         state, message = "ready", "All completion criteria are met. You can submit Phase 2."
@@ -737,8 +737,8 @@ async def submit(
         )
     if view["state"] != "ready":
         raise ConflictError(
-            "All completion criteria are met, but Phase 2 is not unlocked in the phase sequence "
-            "yet, so it cannot be completed. It is open for testing only.",
+            "All completion criteria are met, but Phase 2 can be completed only after Phase 1 is "
+            "completed. Your work here is saved until then.",
             code="phase_not_unlocked",
         )
     project = await _active_project(session, enrolment_id)

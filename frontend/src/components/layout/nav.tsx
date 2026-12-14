@@ -21,6 +21,7 @@ import { useHydrationSafe } from "@/lib/api/hooks";
 import { api } from "@/lib/api/client";
 import type { AdminDashboard, MentorDashboard, MeOut, PhaseProgress } from "@/lib/api/types";
 import type { Portal } from "@/lib/routes";
+import { canOpenPhase } from "@/lib/phase-access";
 
 export interface NavItem {
   href: string;
@@ -53,9 +54,8 @@ function phaseLock(phases: PhaseProgress[] | undefined, n: number): { locked: bo
   if (!phases) return { locked: false };
   if (phases.length === 0) return { locked: true, reason: "Unlocks when your profile is complete" };
   const p = phases.find((x) => x.phase_number === n);
-  // The server's access policy decides (sequential, or all phases open for testing).
-  const accessible = p?.accessible ?? (p !== undefined && p.status !== "locked");
-  if (!accessible) return { locked: true, reason: `Unlocks when Phase ${n - 1} is completed` };
+  // The server's access policy decides (sequential, or all four phases open).
+  if (!canOpenPhase(p)) return { locked: true, reason: `Unlocks when Phase ${n - 1} is completed` };
   return { locked: false, done: p?.status === "completed" };
 }
 

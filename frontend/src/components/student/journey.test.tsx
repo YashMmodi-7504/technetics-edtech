@@ -38,11 +38,22 @@ describe("PhaseCard", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.getByText("Unlocks when Phase 2 is completed.")).toBeInTheDocument();
-    // Open access policy (server says accessible): still labelled Locked, only opened for testing.
+    // All-phase access policy (server says accessible): open, with no lock or prerequisite warning,
+    // and still not presented as completed or in progress.
     rerender(<PhaseCard phase={phase(3, "locked")} accessible />);
-    expect(screen.getByText("Locked", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open for testing" })).toHaveAttribute("href", "/student/phase-3");
-    expect(screen.queryByRole("link", { name: /Continue/ })).not.toBeInTheDocument();
+    const card = screen.getByRole("article", { name: "Phase 3: Digital Footprint, Open" });
+    expect(within(card).queryByText("Locked")).not.toBeInTheDocument();
+    expect(within(card).queryByText(/Unlocks when/)).not.toBeInTheDocument();
+    expect(within(card).queryByRole("button", { name: /Locked/ })).not.toBeInTheDocument();
+    expect(within(card).getByRole("link", { name: "Open phase" })).toHaveAttribute("href", "/student/phase-3");
+    expect(within(card).getByRole("progressbar", { name: "Phase 3 progress" })).toHaveAttribute("aria-valuenow", "0");
+    expect(within(card).queryByText("Completed")).not.toBeInTheDocument();
+    expect(within(card).queryByRole("link", { name: /Continue|Review phase/ })).not.toBeInTheDocument();
+  });
+
+  it("keeps the real status for phases the access policy does not open", () => {
+    render(<PhaseCard phase={phase(1, "completed", 100)} accessible />);
+    expect(screen.getByRole("article", { name: /Phase 1: Core Skills, Completed/ })).toBeInTheDocument();
   });
 });
 

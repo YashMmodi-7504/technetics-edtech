@@ -13,11 +13,12 @@ import { useApiQuery } from "@/lib/api/hooks";
 import { usePhase1Overview } from "@/lib/api/phase1";
 import type { MeOut, StudentDashboard } from "@/lib/api/types";
 import { useMe } from "@/lib/hooks/use-me";
+import { canOpenPhase } from "@/lib/phase-access";
 
 function AdmittedDashboard({ me }: { me: MeOut }) {
   const dashboard = useApiQuery<StudentDashboard>(["student", "dashboard"], "/student/dashboard");
-  // The server's access decision per phase (shared with the sidebar). A locked phase is always
-  // shown as locked; `accessible` only decides whether it can be opened for testing.
+  // The server's access decision per phase (shared with the sidebar). Under the all-phase access
+  // policy a phase still locked in the sequence can be opened (shown as "Open", never completed).
   const access = useStudentPhases(true);
   // Real core skills chosen in Phase 1 (if any); the dashboard works without them.
   const phase1 = usePhase1Overview();
@@ -28,7 +29,7 @@ function AdmittedDashboard({ me }: { me: MeOut }) {
     <QueryView query={dashboard} loading={<LoadingSkeleton variant="page" />}>
       {(d) => {
         const phases = [...d.phases].sort((a, b) => a.phase_number - b.phase_number);
-        const accessible = new Map((access.data ?? []).map((p) => [p.phase_number, p.accessible ?? p.status !== "locked"]));
+        const accessible = new Map((access.data ?? []).map((p) => [p.phase_number, canOpenPhase(p)]));
         const current = phases.find((p) => p.phase_number === me.student?.current_phase);
         // Just unlocked: Phase 1 is open and the student hasn't chosen a target role yet.
         const justUnlocked = !jobReady && current?.phase_number === 1 && current.status === "in_progress" && !d.selected_role;
@@ -90,7 +91,7 @@ function AdmittedDashboard({ me }: { me: MeOut }) {
                   </Button>
                 }
               />
-              <JourneySummaryCard phases={phases} />
+              <JourneySummaryCard phases={phases.map((p) => ({ ...p, accessible: accessible.get(p.phase_number) ?? false }))} />
             </div>
           </div>
         );
