@@ -168,9 +168,10 @@ def test_examples_are_labelled_and_content_never_asks_for_media() -> None:
     text = " ".join(
         [*(line for m in content.MODULES for line in m.intro), *(i.prompt for i in content.ITEMS)]
     ).lower()
-    for request in ("upload your", "upload a", "record yourself", "submit a video", "attach"):
+    for request in ("upload your", "upload a", "submit a video", "attach"):
         assert request not in text
-    assert "nothing is uploaded" in text and "nothing is recorded" in text
+    # Voice practice may be recorded, but only in the student's browser: content must say so.
+    assert "nothing is uploaded" in text and "never uploaded" in text
 
 
 def test_professional_lessons_cover_the_required_topics() -> None:

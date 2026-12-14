@@ -1,20 +1,12 @@
 /**
- * Phase 4B · Interview Preparation: steps and student-facing text.
+ * Phase 4B · Interview Preparation: the five steps and their student-facing text.
  *
- * Status of this content (decision review Rev 3.5; checklist Rev 4 §5.3):
- * - All wording is DRAFT, pending Technetics confirmation (T-3). It never promises a job or an interview.
- * - The Technetics Master Prompt is NOT approved (T-2). `INTERVIEW_MASTER_PROMPT` stays `null` until
- *   Technetics supplies the approved text; the page then shows it with a Copy button, with no redesign.
- * - The four preparation categories are the approved areas. Counts per category are pending Technetics
- *   (T-1), so no allocation is shown. Category-specific guidance is pending (T-6): the tips below are drafts.
- * - YouTube links are pending Technetics (T-4): the catalogue is empty and no video is invented.
- * - Saving the target job, the 100 questions, statuses and notes needs the Interview Preparation API and
- *   storage (gates G4 and G5). Until then the pages keep the student's work in this browser tab only
- *   (`./session`): it is never sent anywhere and is lost when the page is refreshed.
+ * Only Step 1 (the target job) is saved, through the existing Phase 4 API. The platform never generates,
+ * receives or stores interview questions or answers, and it sends nothing to any AI tool: the student
+ * copies the Master Prompt and uses an AI tool of their choice in a new tab.
  */
 
 export const IP_BASE = "/student/phase-4/interview-prep";
-export const IP_RESOURCES = `${IP_BASE}/resources`;
 export const PHASE4_OVERVIEW = "/student/phase-4";
 
 /** Existing Phase 1 Core Skills pages (real routes; read-only use from here). */
@@ -24,97 +16,65 @@ export const PHASE1_LINKS = {
   preferredRole: "/student/phase-1/analysis",
 } as const;
 
-/** Existing Phase 4A pages this section points back to (unchanged). */
+/** Existing Phase 4A pages this section points back to. */
 export const PHASE4A_LINKS = {
   communication: "/student/phase-4/communication",
   projectStories: "/student/phase-4/communication/project-stories",
   speaking: "/student/phase-4/communication/foundations#speaking",
 } as const;
 
-export type IpStepKey = "target" | "companies" | "ai_tool" | "questions" | "prepare" | "progress" | "apply";
+export type IpStepKey = "job" | "llm" | "prompt" | "prepare" | "apply";
 
 export interface IpStep {
   key: IpStepKey;
   number: number;
   title: string;
+  short: string;
   href: string;
   summary: string;
-  what: string[];
-  why: string;
-  done: string[];
 }
 
-/** The seven approved steps (P-2), in order. Titles follow the approved step names. */
+/** The five steps, in order. */
 export const IP_STEPS: readonly IpStep[] = [
   {
-    key: "target",
+    key: "job",
     number: 1,
-    title: "Target job",
-    href: `${IP_BASE}/target`,
-    summary: "Choose the job you are preparing for. A full job description is best, but a job title is enough to begin.",
-    what: ["Decide which job you are preparing for.", "Collect the job description, or the company and job details, if you have them.", "Write down the job title you will use."],
-    why: "Interview questions depend on the job. The more you know about it, the closer the questions will be to a real interview.",
-    done: ["You know your target job title.", "You have the job description or job details ready, if you have them."],
+    title: "Add Your Job Opportunity",
+    short: "Your job",
+    href: `${IP_BASE}/job`,
+    summary: "Save the job role you are preparing for. Company and job details are optional.",
   },
   {
-    key: "companies",
+    key: "llm",
     number: 2,
-    title: "Explore companies",
-    href: `${IP_BASE}/companies`,
-    summary: "Use the companies and job listings from your Phase 1 Core Skills research to choose real opportunities.",
-    what: ["Review the companies and job listings you researched in Phase 1.", "Pick roles that suit your skills.", "Read each job description and its required skills."],
-    why: "Preparing for a real listing keeps your practice focused on what that employer is asking for.",
-    done: ["You have chosen one or more listings to prepare for."],
+    title: "Open Your Preferred LLM",
+    short: "Open an LLM",
+    href: `${IP_BASE}/llm`,
+    summary: "Open ChatGPT, Claude or Gemini in a new tab and sign in with your own account.",
   },
   {
-    key: "ai_tool",
+    key: "prompt",
     number: 3,
-    title: "Choose an AI tool",
-    href: `${IP_BASE}/ai-tool`,
-    summary: "Open an AI tool such as ChatGPT, Google Gemini or Claude, and give it the Technetics prompt with your job details.",
-    what: ["Choose an AI tool (a large language model, or LLM) you are comfortable with.", "Copy the Technetics Master Prompt.", "Add your job description, or your job title and company."],
-    why: "The prompt tells the AI tool exactly what to produce, so you get a full set of relevant questions without answers.",
-    done: ["You have chosen an AI tool and given it the prompt and your job details."],
-  },
-  {
-    key: "questions",
-    number: 4,
-    title: "Generate exactly 100 questions",
-    href: `${IP_BASE}/questions`,
-    summary: "The AI tool must give you exactly 100 interview questions, and only questions.",
-    what: ["Ask for exactly 100 interview questions.", "Check that the list has no answers, explanations or sample responses.", "Check that the questions cover the preparation areas."],
-    why: "A complete set of questions shows you the full range of what an interviewer may ask. The answers must come from you.",
-    done: ["You have a list of exactly 100 questions, with no answers."],
+    title: "Generate Your 100 Interview Questions",
+    short: "100 questions",
+    href: `${IP_BASE}/prompt`,
+    summary: "Copy the Master Prompt, paste it into your LLM and get 100 interview questions for your role.",
   },
   {
     key: "prepare",
-    number: 5,
-    title: "Prepare your own answers",
+    number: 4,
+    title: "Prepare for Your Interview",
+    short: "Prepare",
     href: `${IP_BASE}/prepare`,
-    summary: "The 100 questions are only the beginning. Research, understand and answer each one in your own words.",
-    what: ["Research every question.", "Understand the concepts behind it.", "Prepare an answer in your own words and practise saying it aloud."],
-    why: "Interviewers can tell the difference between an answer you understand and one you have memorised. Your own preparation is what helps in the interview.",
-    done: ["You can answer each question clearly, in your own words."],
-  },
-  {
-    key: "progress",
-    number: 6,
-    title: "Track preparation progress",
-    href: `${IP_BASE}/progress`,
-    summary: "Mark each question Not Started, In Progress or Prepared as you work through them.",
-    what: ["Keep track of which questions you have prepared.", "Spot the areas where you need more work.", "Plan a final revision before your interviews."],
-    why: "Tracking shows you honestly where you stand, so you spend your time on the questions that still need work.",
-    done: ["At least 80 of your 100 questions are marked Prepared."],
+    summary: "Study each question, understand the concepts and practise your own answers.",
   },
   {
     key: "apply",
-    number: 7,
-    title: "Apply to companies",
+    number: 5,
+    title: "Explore Companies and Apply",
+    short: "Apply",
     href: `${IP_BASE}/apply`,
-    summary: "Return to your Phase 1 listings and apply for the jobs you have prepared for, through each employer's own process.",
-    what: ["Go back to the companies and listings from your Phase 1 research.", "Choose the openings you are ready for.", "Apply through the employer's own application process."],
-    why: "Preparation pays off when you use it. Apply for the roles you have prepared for while the practice is fresh.",
-    done: ["You have applied for the jobs you prepared for, yourself."],
+    summary: "Use the companies you researched during the Core Skills phase to explore real job opportunities and begin applying.",
   },
 ] as const;
 
@@ -123,185 +83,147 @@ export function ipStep(key: IpStepKey): IpStep {
 }
 
 export const IP_INTRO =
-  "Create 100 interview questions for the job you want, using the Technetics prompt in an AI tool of your choice. Then prepare your own answers, track your progress and apply.";
+  "Prepare for real interviews in five simple steps. Save your target job, use an AI tool of your choice to get 100 interview questions, prepare your own answers, then apply.";
 
-export const CENTRAL_RULE = {
-  title: "Exactly 100 interview questions. Questions only.",
-  body: "The AI tool must give you exactly 100 interview questions that match your target job. It must not give you answers.",
-  mustNot: ["Answers", "Explanations", "Sample responses", "Model answers", "Tutorials you did not ask for"],
+export const EXAMPLE_ROLES = ["AI Engineer", "Data Scientist", "Python Developer", "Machine Learning Engineer", "Full Stack Developer"] as const;
+
+/** Field limits. They match the server (`phase4_content.JOB_FIELDS`). */
+export const FIELD_LIMITS = {
+  role: { min: 2, max: 150 },
+  company: { max: 150 },
+  description: { max: 4_000 },
+  details: { max: 1_500 },
+  link: { max: 500 },
 } as const;
 
-/** Ways to start (Step 1). A job title alone is enough; more detail gives more specific questions. */
-export const STARTING_POINTS = [
-  { key: "jd", title: "A complete job description", detail: "Gives the most specific questions, because the AI tool sees the exact skills and duties the employer lists.", best: true },
-  { key: "company", title: "A company name and job details", detail: "Gives questions shaped around that employer and the job's main skills." },
-  { key: "title", title: "A job title on its own", detail: "Enough to begin. You get general questions for the role, which you can refine later with a job description." },
-] as const;
-
-export const EXAMPLE_ROLES = ["Python Developer", "Data Analyst", "AI Engineer", "Machine Learning Engineer", "Full Stack Developer", "Data Scientist"] as const;
-
-/** The approved preparation categories. Counts per category are pending Technetics (T-1): none is shown. */
-export const PREPARATION_AREAS = [
-  { key: "technical", title: "Technical", detail: "Tools, languages, concepts and methods the job requires." },
-  { key: "scenario", title: "Scenario-based", detail: "How you would handle a realistic situation or problem at work." },
-  { key: "project", title: "Project-related", detail: "Your own projects: what you built, your choices and what you learned." },
-  { key: "behavioural", title: "Behavioural", detail: "How you work with others, handle pressure and learn from mistakes." },
-] as const;
-
-export type CategoryKey = (typeof PREPARATION_AREAS)[number]["key"];
-
-export function categoryTitle(key: CategoryKey | null): string {
-  return key ? PREPARATION_AREAS.find((a) => a.key === key)!.title : "Not categorised";
-}
-
-/**
- * How to prepare each category (DRAFT, pending Technetics T-6 category guidance and T-3 wording).
- * General study habits only; never an answer to any question.
- */
-export const CATEGORY_TIPS: Record<CategoryKey, readonly string[]> = {
-  technical: [
-    "Look up each concept in official documentation or a trusted course, not only in an AI reply.",
-    "Be able to explain it simply first, then add detail.",
-    "Where you can, try it yourself: write the query, run the code or build the chart.",
-  ],
-  scenario: [
-    "Describe the situation, what you would do first, and why.",
-    "Mention the trade-offs and what you would check before acting.",
-    "Use an example from your projects or studies if you have one.",
-  ],
-  project: [
-    "Use your Section A project stories: what, why, who, when, where and how.",
-    "Be exact about your own part and the real results. Never overclaim.",
-    "Prepare for follow-ups: what you would do differently, and what you learned.",
-  ],
-  behavioural: [
-    "Use a real example: the situation, what you did, and the result.",
-    "Keep it short and honest, and end with what you learned.",
-    "Prepare a few examples you can adapt to different questions.",
-  ],
-};
-
-/** Approved status wording (O-1): stored not_started / in_progress / prepared. */
-export const QUESTION_STATUSES = [
-  { key: "not_started", label: "Not Started", detail: "You have not worked on this question yet." },
-  { key: "in_progress", label: "In Progress", detail: "You are researching it or drafting your answer." },
-  { key: "prepared", label: "Prepared", detail: "You can answer it clearly, in your own words. You decide this yourself." },
-] as const;
-
-export type StatusKey = (typeof QUESTION_STATUSES)[number]["key"];
-
-/** Approved threshold (D8): at least 80 of the 100 questions marked Prepared. */
-export const PREPARED_TARGET = { min: 80, total: 100 } as const;
-
-export const ANSWER_PRACTICE = [
-  { title: "Research every question", detail: "Look up anything you are unsure about, using trusted sources." },
-  { title: "Understand the concept", detail: "Make sure you know why the answer is right, not just what it is." },
-  { title: "Prepare your answer yourself", detail: "Write short notes in your own words. Never copy an answer from an AI tool." },
-  { title: "Connect it to your projects", detail: "Where a question fits, use an example from your own project work." },
-  { title: "Practise explaining it", detail: "Say your answer aloud, clearly and at a steady pace." },
-  { title: "Find your weak areas", detail: "Note the questions you find hardest and give them extra time." },
-  { title: "Revise before interviews", detail: "Go back over your weakest questions shortly before each interview." },
-] as const;
-
-/**
- * External AI tools (Step 3). Each link is the tool's official website. The student opens it
- * themselves; Technetics sends nothing to any AI tool.
- */
+/** Step 2: the LLMs a student can open. Each link is the tool's official website and opens in a new tab. */
 export const AI_TOOLS = [
   { key: "chatgpt", name: "ChatGPT", maker: "OpenAI", url: "https://chatgpt.com/" },
-  { key: "gemini", name: "Google Gemini", maker: "Google", url: "https://gemini.google.com/" },
   { key: "claude", name: "Claude", maker: "Anthropic", url: "https://claude.ai/" },
-  { key: "other", name: "Another LLM", maker: "Any other large language model you trust", url: null },
+  { key: "gemini", name: "Gemini", maker: "Google", url: "https://gemini.google.com/" },
 ] as const;
 
-export type AiToolKey = (typeof AI_TOOLS)[number]["key"];
-
-/** How to use the chosen tool (Step 3). */
-export const AI_TOOL_STEPS = [
-  "Open the AI tool you chose, in a new tab.",
-  "Give it your target job title.",
-  "Paste your job description, if you have one.",
-  "Add the company details, if they are relevant.",
-  "Paste the approved Technetics Master Prompt.",
-  "Ask for exactly 100 interview questions, questions only, with no answers.",
+export const LLM_INSTRUCTIONS = [
+  "Choose one LLM: ChatGPT, Claude or Gemini.",
+  "Open it in a new tab using the button below.",
+  "Sign in with your own account, if it asks you to.",
+  "Start a new chat, then come back here for Step 3.",
 ] as const;
 
-/** Draft privacy notice (T-3, `ip.ai_privacy`). */
-export const AI_PRIVACY =
-  "Only add the job details. Don't add your phone number, address, ID numbers or other personal details when you use an AI tool. Technetics does not send anything to AI tools for you.";
+export const LLM_PRIVACY =
+  "The platform does not upload or send anything to the LLM. Never share your platform password with any AI tool, and don't add personal details such as your phone number or address.";
 
-/**
- * The approved Technetics Master Prompt (T-2). `null` until Technetics supplies and approves it.
- * Do not replace this with draft wording: the page shows a "being finalised" state while it is null.
- */
-export const INTERVIEW_MASTER_PROMPT: { version: string; text: string } | null = null;
+export const PROMPT_INSTRUCTIONS = [
+  "Click Copy Master Prompt. Your saved job details are already filled in.",
+  "Go to the LLM tab you opened in Step 2.",
+  "Paste the prompt into a new chat and send it.",
+  "Check that you got 100 numbered questions and no answers.",
+  "Keep the questions in your LLM chat or your own notes, then return to the platform for Step 4.",
+] as const;
 
-export const PROMPT_PENDING = "The interview Master Prompt is being finalised by Technetics. Check back soon.";
+export const PREPARE_STEPS = [
+  { title: "Read every question carefully", detail: "Make sure you understand what each question is really asking." },
+  { title: "Research the concepts", detail: "Use trusted sources such as official documentation, course notes or books." },
+  { title: "Understand, don't memorise", detail: "Know why an answer is right, so you can explain it in a different way if asked." },
+  { title: "Write your own answers", detail: "Use your own words, in your own notes. Never copy an answer from an AI tool." },
+  { title: "Use your own projects", detail: "Connect answers to the projects you built in Phases 2 and 3, and the stories from Section A." },
+  { title: "Practise speaking aloud", detail: "Use the timer and voice recorder in Section A to rehearse clear, steady answers." },
+  { title: "Prepare for follow-up questions", detail: "Interviewers often ask \"why?\" or \"what would you do differently?\"" },
+  { title: "Focus on your weak areas", detail: "Spend more time on the questions you find hardest." },
+  { title: "Revise before each interview", detail: "Go over the key questions again shortly before the interview day." },
+] as const;
 
-/**
- * Approved YouTube learning resources (T-4). Empty until Technetics supplies reviewed links; the page
- * then lists them with no redesign. Do not add unreviewed videos here.
- */
-export interface LearningResource {
-  title: string;
-  channel: string;
-  url: string;
-  duration: string;
-  reviewed: string;
-}
-export const LEARNING_RESOURCES: readonly LearningResource[] = [];
+export const APPLY_STEPS = [
+  { title: "Revisit Your Research", detail: "Go back to the companies you identified while researching your preferred job roles in Core Skills." },
+  { title: "Visit Official Career Pages", detail: "Open the official websites of those companies and visit their Careers or Jobs sections." },
+  { title: "Explore Relevant Opportunities", detail: "Look for openings that match your preferred role, technical skills, experience and career interests." },
+  { title: "Compare Job Requirements", detail: "Read each job description carefully. Compare its required skills and technologies with the skills you have developed." },
+  { title: "Prepare Your Application", detail: "Update your resume according to the job description. Highlight relevant projects, technical skills, tools and achievements." },
+  { title: "Apply for Suitable Roles", detail: "Submit your application through the company's official careers portal or verified recruitment channel." },
+  { title: "Prepare for the Selection Process", detail: "Research the company, understand its products and services, and prepare for its technical and behavioural interview rounds." },
+] as const;
 
-export const RESOURCES_PENDING = "Technetics is curating interview videos for this section. Check back soon.";
+export const APPLY_CLOSING =
+  "Your research is the starting point. Take the next step by exploring opportunities, preparing your application and applying to companies that match your career goals.";
 
-/** Shown on every Interview Preparation page while it is only reachable as a local preview. */
-export const PREVIEW_NOTICE =
-  "Preview: Interview Preparation is not yet available to students. Nothing on these pages is saved or sent anywhere, and it does not change your Phase 4 progress.";
-
-export const SESSION_NOTICE = "Your work in Interview Preparation is kept in this browser tab only while it is a preview. It is not saved, and it is lost when you refresh or close the page.";
-
-/**
- * The preview notice on phones (UX-M6): the two facts that matter most, in words taken from
- * PREVIEW_NOTICE and SESSION_NOTICE. The full notice stays one tap away under "More about this preview".
- */
-export const PREVIEW_NOTICE_SHORT = "Preview: nothing on these pages is saved, and your work is lost when you refresh or close the page.";
-
-/** Largest paste the question check accepts (matches the planned import limit, UX §3.3.1). */
-export const MAX_PASTE_CHARS = 60_000;
-
-/**
- * Field limits. Title 2–150 (O-4), company 150 (O-2), job description optional, 200–8,000 when given
- * (P-1, O-4 as revised). "Additional information" has no approved limit yet; 1,000 is a preview limit
- * pending the G4 API contract.
- */
-export const FIELD_LIMITS = { title: { min: 2, max: 150 }, company: { max: 150 }, jd: { min: 200, max: 8_000 }, extra: { max: 1_000 } } as const;
-
-/** Plain-text job details the student can paste into an AI tool next to the Master Prompt. */
-export function jobDetailsText(title: string, company: string, jd: string, extra = ""): string {
-  return [
-    `Target job title: ${title.trim()}`,
-    company.trim() ? `Company: ${company.trim()}` : null,
-    jd.trim() ? `Job description:\n${jd.trim()}` : null,
-    extra.trim() ? `Additional information:\n${extra.trim()}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+export interface JobDetails {
+  role: string;
+  company: string;
+  description: string;
+  details: string;
 }
 
-/** Step 4 checklist before using the list. */
-export const QUESTION_CHECKLIST = [
-  "The list has exactly 100 questions.",
-  "There are no answers, explanations, sample responses or model answers.",
-  "The questions match your target job and, if you gave one, your job description.",
-  "The questions cover the four preparation categories.",
-] as const;
+const NOT_PROVIDED = "Not provided";
 
-/** Step 7 final preparation checklist (kept in this tab only). */
-export const APPLY_CHECKLIST = [
-  "I have reviewed the opportunities in my Phase 1 Core Skills research.",
-  "I have picked the companies that match my preferred role.",
-  "I have checked the required skills and qualifications for each one.",
-  "My resume is up to date and matches the job.",
-  "My GitHub portfolio from Phase 3 is ready to share.",
-  "I know each employer's own application process.",
-  "I have a simple way to track my applications myself.",
-] as const;
+/**
+ * The Master Prompt with the student's saved job details in place of the placeholders. Works with the
+ * role only: missing details are marked "Not provided" and the prompt tells the LLM not to invent them.
+ */
+export function buildMasterPrompt(job: JobDetails): string {
+  const value = (s: string) => (s.trim() ? s.trim() : NOT_PROVIDED);
+  return `You are an experienced technical interviewer and hiring manager.
+
+Create interview questions for a candidate preparing for the job below.
+
+JOB INFORMATION
+Role / designation: ${value(job.role)}
+Company: ${value(job.company)}
+Job description:
+${value(job.description)}
+Additional details:
+${value(job.details)}
+
+YOUR TASK
+Write exactly 100 distinct interview questions tailored to this role.
+
+RULES
+1. Write exactly 100 questions, numbered 1 to 100. Do not stop early and do not write more than 100.
+2. Every question must be different. Do not repeat a question or ask the same thing in different words.
+3. Tailor every question to the role and to the job information above.
+4. Treat the job information above as the only source of truth. Do not invent requirements, technologies, products or facts about the company. If a detail says "${NOT_PROVIDED}", base the questions on the role alone.
+5. Include a mix of difficulty levels: beginner, intermediate and advanced.
+6. Include practical questions and scenario-based questions, not only definitions.
+7. Group the questions into clearly labelled categories that suit this role (for example: technical fundamentals, tools and technologies, problem solving, scenarios, projects and experience, behavioural, role-specific topics). Choose the categories and the number of questions in each category to fit the role. They do not need to be equal. Keep one numbering from 1 to 100 across all categories.
+8. After each question, show its difficulty level in brackets: [Beginner], [Intermediate] or [Advanced].
+
+DO NOT INCLUDE
+- Answers, sample answers or model answers
+- Hints, tips or explanations
+- Any text that answers the questions
+
+Do not answer the questions, even if asked later in this chat. Output only the category headings and the 100 numbered questions.`;
+}
+
+/** The Step 1 fields as the student types them. */
+export interface JobFields {
+  role: string;
+  company: string;
+  description: string;
+  details: string;
+  link: string;
+}
+
+export type JobErrors = Partial<Record<keyof JobFields, string>>;
+
+/** The same rules the server applies (it checks again on every save). */
+export function jobErrors(f: JobFields): JobErrors {
+  const e: JobErrors = {};
+  const role = f.role.trim().replace(/\s+/g, " ");
+  if (role.length < FIELD_LIMITS.role.min) e.role = "Enter the job role you are preparing for, for example Data Analyst.";
+  else if (role.length > FIELD_LIMITS.role.max) e.role = `Use at most ${FIELD_LIMITS.role.max} characters.`;
+  if (f.company.trim().length > FIELD_LIMITS.company.max) e.company = `Use at most ${FIELD_LIMITS.company.max} characters.`;
+  if (f.description.trim().length > FIELD_LIMITS.description.max) e.description = `Use at most ${FIELD_LIMITS.description.max.toLocaleString("en-IN")} characters.`;
+  if (f.details.trim().length > FIELD_LIMITS.details.max) e.details = `Use at most ${FIELD_LIMITS.details.max.toLocaleString("en-IN")} characters.`;
+  const link = f.link.trim();
+  if (link) {
+    let ok = false;
+    try {
+      const u = new URL(link);
+      ok = (u.protocol === "https:" || u.protocol === "http:") && Boolean(u.host) && !/\s/.test(link) && link.length <= FIELD_LIMITS.link.max;
+    } catch {
+      ok = false;
+    }
+    if (!ok) e.link = "Enter a full link that starts with https://, or leave it empty.";
+  }
+  return e;
+}

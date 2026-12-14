@@ -99,9 +99,9 @@ MODULES: tuple[Module, ...] = (
         "Speaking Practice",
         "Practise pace, tone, clarity, pauses, confidence and body language with a timer.",
         (
-            "Pick something you wrote (an introduction, a project story or an interview answer), "
-            "start the timer and say it aloud. Nothing is recorded: the timer runs only in your "
-            "browser.",
+            "Pick something you wrote (an introduction or a project story), start the timer and "
+            "say it aloud. You can also record yourself and play it back: recordings stay in your "
+            "browser and are never uploaded.",
             "After each practice, rate yourself honestly on the six areas and write a short "
             "reflection: what went well and one thing to improve next time.",
             "Practise in front of a mirror or a friend if you can. Log at least three sessions.",
@@ -263,16 +263,15 @@ MODULES: tuple[Module, ...] = (
     Module(
         5,
         "interview",
-        "Interview Q&A",
-        "Answer technical, project and behavioural questions in your own words.",
+        "Interview Preparation",
+        "Add your target job, then prepare for interviews in five simple steps.",
         (
-            "Answer at least four of the six questions in each group. Answer from your own "
-            "learning and your own projects.",
-            "For behavioural questions, use a simple structure: the situation, what you did, "
-            "and the result or what you learned.",
-            "If a question covers something you have not done, say so honestly and explain how "
-            "you would approach it. That is a strong answer.",
-            "After answering, add an optional reflection: what you would improve next time.",
+            "Step 1: save the job role you are preparing for. Company, job description and "
+            "other details are optional.",
+            "Steps 2 and 3: open an AI tool of your choice in a new tab and paste the master "
+            "prompt to get 100 interview questions. The platform never receives them.",
+            "Step 4: prepare your own answers outside the platform. Understand, do not memorise.",
+            "Step 5: explore the companies from your Phase 1 research and apply.",
         ),
     ),
     Module(
@@ -566,3 +565,21 @@ JOB_READY_NOTE = (
     "Job Ready means you have completed all four Technetics phases. It recognises your "
     "preparation; it is not a guarantee of employment."
 )
+
+
+# --- Interview Preparation, Step 1 (target job) -------------------------------------------------
+# Stored as plain-text phase4_responses rows under these keys. They are deliberately not in
+# ITEMS_BY_KEY, so they never appear as written answers. Questions and answers are never stored.
+
+JOB_PREFIX = "iq.job."
+JOB_ROLE_MIN = 2
+JOB_FIELDS: tuple[tuple[str, int, bool], ...] = (
+    # (field, max characters, multiline)
+    ("role", 150, False),
+    ("company", 150, False),
+    ("description", 4000, True),
+    ("details", 1500, True),
+    ("link", 500, False),
+)
+JOB_KEYS = {name: f"{JOB_PREFIX}{name}" for name, _max, _ml in JOB_FIELDS}
+JOB_MAX = {name: max_chars for name, max_chars, _ml in JOB_FIELDS}

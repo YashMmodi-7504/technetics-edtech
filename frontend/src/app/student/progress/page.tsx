@@ -113,7 +113,7 @@ function Progress() {
         query={phases}
         loading={<LoadingSkeleton variant="page" />}
         isEmpty={(p) => p.length === 0}
-        empty={<EmptyState title="No phases yet" description="Your phases appear once you're admitted to the programme." />}
+        empty={<EmptyState title="No phases yet" description="Your phases appear once your profile is complete." />}
       >
         {(list) => {
           const sorted = [...list].sort((a, b) => a.phase_number - b.phase_number);

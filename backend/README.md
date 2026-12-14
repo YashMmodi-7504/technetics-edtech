@@ -33,7 +33,9 @@ The API never sends email itself. It queues `send_email` jobs in `background_job
 
 Then start the frontend with `npm run dev` in `frontend/` (http://localhost:3000). It proxies `/api/v1/*` to the API.
 
-`PHASE_ACCESS_POLICY=open` (local/test/staging only; refused in production) lets admitted students open all four phases for testing; the default `sequential` opens a phase only once it is unlocked.
+`ADMISSION_MODE=automatic` (the default) opens Phase 1 as soon as a student completes their profile, with no staff decision and no mentor. Set `ADMISSION_MODE=manual` to have an admin admit each student instead.
+
+To open all four phases for local testing, start the API with `PHASE_ACCESS_POLICY=open`; remove it (or set `sequential`) to turn it off again. `PHASE_ACCESS_POLICY=open` (local/test/staging only; refused in production) lets admitted students open all four phases for testing; the default `sequential` opens a phase only once it is unlocked.
 
 Use a real-looking domain for local test accounts. The email validator rejects reserved domains such as `.test`, `.local` and `.invalid`.
 

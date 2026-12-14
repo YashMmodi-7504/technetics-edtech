@@ -93,12 +93,14 @@ class Settings(BaseSettings):
     # Seconds allowed for the deterministic PDF validator before the attempt is rejected.
     pdf_validation_timeout_seconds: int = Field(default=90, ge=5, le=600)
 
+    # --- Admission ----------------------------------------------------------------------------
+    # "automatic": completing the required profile admits the student and opens Phase 1 at once
+    # (no staff decision, no mentor; see app/services/admission.py). "manual": the student waits
+    # for an admin's admission decision (POST /admin/students/{id}/admission). Account status,
+    # guardian consent for minors and every API permission apply in both modes.
+    admission_mode: Literal["automatic", "manual"] = "automatic"
+
     # --- Development only -------------------------------------------------------------------
-    # LOCAL DEVELOPMENT ONLY: admit a student automatically when they complete onboarding, so
-    # the student journey can be tested without an admin. Authentication, guardian consent and
-    # every API permission still apply. No mentor is assigned. Refused at
-    # start-up outside local/test (see _forbid_dev_flags_outside_local).
-    dev_auto_admit: bool = False
     # LOCAL DEVELOPMENT ONLY. Register, login and forgot-password accept any
     # address containing one "@" (reserved domains such as .test included), and every
     # password-setting route (register, reset, change, accept invitation) accepts any non-empty
@@ -114,8 +116,6 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _forbid_dev_flags_outside_local(self) -> "Settings":
         local = self.environment in (Environment.LOCAL, Environment.TEST)
-        if self.dev_auto_admit and not local:
-            raise ValueError("DEV_AUTO_ADMIT is only allowed when ENVIRONMENT is local or test")
         if self.dev_relaxed_auth and not local:
             raise ValueError("DEV_RELAXED_AUTH is only allowed when ENVIRONMENT is local or test")
         if self.phase_access_policy == "open" and self.environment is Environment.PRODUCTION:
@@ -124,10 +124,6 @@ class Settings(BaseSettings):
                 "until Technetics approves otherwise)"
             )
         return self
-
-    @property
-    def dev_auto_admit_enabled(self) -> bool:
-        return self.dev_auto_admit and self.environment in (Environment.LOCAL, Environment.TEST)
 
     @property
     def dev_relaxed_auth_enabled(self) -> bool:

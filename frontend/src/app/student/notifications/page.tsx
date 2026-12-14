@@ -86,7 +86,7 @@ export default function NotificationsPage() {
         eyebrow="Account"
         icon={<span className="flex size-12 items-center justify-center rounded-2xl bg-sky text-primary shadow-card"><Bell className="size-5" /></span>}
         title="Notifications"
-        description="Updates about your admission, your work and your progress through the four phases."
+        description="Updates about your profile, your work and your progress through the four phases."
         actions={
           <Button
             variant="outline"

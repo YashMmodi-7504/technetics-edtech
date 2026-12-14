@@ -157,7 +157,21 @@ export interface Phase4Overview {
   modules: ModuleStatus[];
   requirements: { code: string; title: string; met: boolean; current: number | null; target: number | null }[];
   submission: { state: SubmissionState; message: string };
+  /** Interview Preparation Step 1: the saved target job, or null. Questions and answers are never stored. */
+  interview_job: InterviewJob | null;
   storage_note: string;
+}
+
+export interface InterviewJobInput {
+  role: string;
+  company: string;
+  description: string;
+  details: string;
+  link: string;
+}
+
+export interface InterviewJob extends InterviewJobInput {
+  updated_at: string;
 }
 
 const BASE = "/student/phase-4";
@@ -216,6 +230,10 @@ export const useSaveAssessment = () =>
     ({ kind, ...body }: { kind: "baseline" | "final"; ratings: Record<string, number>; note: string | null; confirmed: boolean }) =>
       api.put<Phase4Overview>(`${BASE}/self-assessments/${kind}`, body),
   );
+
+export const useSaveInterviewJob = () =>
+  useP4Mutation((body: InterviewJobInput) => api.put<Phase4Overview>(`${BASE}/interview-prep/job`, body));
+export const useClearInterviewJob = () => useP4Mutation(() => api.delete<Phase4Overview>(`${BASE}/interview-prep/job`));
 
 export const useSubmitPhase4 = () => useP4Mutation(() => api.post<Phase4Overview>(`${BASE}/submit`));
 

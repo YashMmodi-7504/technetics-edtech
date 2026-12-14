@@ -91,9 +91,7 @@ def complete_everything(c: TestClient) -> None:
         ok(put_response(c, item.key, words(item.min_words)))
     for item in content.QA_PREP:
         ok(put_response(c, item.key, words(item.min_words), question=words(8, "q")))
-    for group in content.INTERVIEW_GROUPS:
-        for item in [i for i in content.INTERVIEW if i.group == group][:4]:
-            ok(put_response(c, item.key, words(item.min_words)))
+    ok(c.put(f"{P4}/interview-prep/job", headers=csrf(c), json={"role": "Data Analyst"}))
     for _ in range(3):
         ok(log_session(c), 201)
     ok(put_assessment(c, "final", explain_projects=4))
@@ -149,13 +147,14 @@ def test_open_policy_overview(open_client: TestClient, h: Harness) -> None:
         (0, 3),
         (0, 3),
         (0, 4),
-        (0, 12),
+        (0, 1),
         (0, 11),
     ]
     assert view["submission"]["state"] == "incomplete"
     assert view["stories"] == {"sql": None, "python": None, "power_bi": None}
     assert view["assessments"] == {"baseline": None, "final": None}
-    assert "Nothing is recorded or uploaded" in view["storage_note"]
+    assert "Voice recordings stay in this browser and are never uploaded" in view["storage_note"]
+    assert view["interview_job"] is None
     assert "not a guarantee of employment" in view["content"]["job_ready_note"]
     assert phase_statuses(h, sid) == ["in_progress", "locked", "locked", "locked"]
 

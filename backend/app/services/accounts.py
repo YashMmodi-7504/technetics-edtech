@@ -159,7 +159,7 @@ async def revoke_all_sessions(session: AsyncSession, user: User, reason: str) ->
     user.token_version += 1  # invalidates outstanding access tokens immediately
 
 
-async def build_me(session: AsyncSession, user: User) -> MeOut:
+async def build_me(session: AsyncSession, user: User, settings: Settings) -> MeOut:
     student: StudentMeOut | None = None
     if user.role is UserRole.STUDENT:
         profile = await session.get(StudentProfile, user.id)
@@ -194,6 +194,7 @@ async def build_me(session: AsyncSession, user: User) -> MeOut:
                 guardian_consent_status=consent.status.value if consent else None,
                 onboarding_completed=profile.onboarding_completed_at is not None,
                 admission_status=enrolment.status.value if enrolment else None,
+                admission_mode=settings.admission_mode,
                 current_phase=phases.current_phase(rows),
                 mentor=UserRefOut(id=mentor_row.id, full_name=mentor_row.full_name, role="mentor")
                 if mentor_row

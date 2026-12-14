@@ -3,6 +3,7 @@
 import { PracticeTimer, TextResponse } from "@/components/phase4/inputs";
 import { StepLayout } from "@/components/phase4/learning";
 import { ModuleIntro, Phase4Page } from "@/components/phase4/shared";
+import { VoiceRecorder } from "@/components/phase4/voice-recorder";
 import type { Phase4Overview } from "@/lib/api/phase4";
 
 function Introductions({ data }: { data: Phase4Overview }) {
@@ -10,7 +11,10 @@ function Introductions({ data }: { data: Phase4Overview }) {
   return (
     <div className="space-y-4">
       <ModuleIntro data={data} module="introduction" />
-      <PracticeTimer presets={[30, 60, 120]} defaultTarget={60} label="Rehearse aloud" />
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <PracticeTimer presets={[30, 60, 120]} defaultTarget={60} label="Rehearse aloud" />
+        <VoiceRecorder exercise={{ id: "introduction", title: "My introduction" }} />
+      </div>
       {items.map((item) => (
         <TextResponse key={`${item.key}-${data.responses[item.key]?.updated_at ?? ""}`} item={item} saved={data.responses[item.key]} data={data} rows={item.max_words > 200 ? 9 : 5} />
       ))}

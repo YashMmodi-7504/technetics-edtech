@@ -27,7 +27,9 @@ describe("page security headers", () => {
     expect(h["x-content-type-options"]).toBe("nosniff");
     expect(h["referrer-policy"]).toBe("same-origin");
     expect(h["permissions-policy"]).toContain("camera=()");
-    expect(h["permissions-policy"]).toContain("microphone=()");
+    // Microphone is allowed for this site only (Phase 4A voice practice, recorded in the browser only).
+    expect(h["permissions-policy"]).toContain("microphone=(self)");
+    expect(h["permissions-policy"]).not.toContain("microphone=*");
     // Must not break local or private-network HTTP: no HSTS from the dev/app server.
     expect(h["strict-transport-security"]).toBeUndefined();
     expect(h["cross-origin-opener-policy"]).toBeUndefined(); // ignored with a console error on HTTP

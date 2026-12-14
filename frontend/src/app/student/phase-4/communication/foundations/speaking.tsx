@@ -6,6 +6,7 @@ import { Loader2, Trash2 } from "lucide-react";
 import { cn } from "cn";
 import { PracticeTimer, RatingLegend, RatingScale } from "@/components/phase4/inputs";
 import { ModuleIntro, StorageNote } from "@/components/phase4/shared";
+import { VoiceRecorder } from "@/components/phase4/voice-recorder";
 import { SectionCard } from "@/components/shared/page-header";
 import { StarDisplay } from "@/components/shared/star-rating";
 import { Button } from "@/components/ui/button";
@@ -194,7 +195,10 @@ export function Speaking({ data }: { data: Phase4Overview }) {
           ))}
         </ul>
       </SectionCard>
-      <PracticeTimer presets={[30, 60, 120, 180, 420]} defaultTarget={60} onElapsedChange={onElapsed} />
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <PracticeTimer presets={[30, 60, 120, 180, 420]} defaultTarget={60} onElapsedChange={onElapsed} />
+        <VoiceRecorder exercise={{ id: "speaking", title: "Speaking practice" }} />
+      </div>
       <StorageNote data={data} />
       {data.editable ? (
         <SectionCard title="Log a practice session" description={`Logged sessions: ${data.practice_session_count}. Log at least three.`}>

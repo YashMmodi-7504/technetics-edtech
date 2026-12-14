@@ -38,6 +38,8 @@ export interface MeStudent {
   guardian_consent_status: GuardianConsentStatus;
   onboarding_completed: boolean;
   admission_status: AdmissionStatus;
+  /** "automatic": completing the profile opens Phase 1; "manual": an admin decides. */
+  admission_mode: "automatic" | "manual";
   current_phase: null | PhaseNumber;
   mentor: UserRef | null;
 }
@@ -234,6 +236,8 @@ export interface OnboardingOptions {
   qualifications: { code: string; label: string; specializations: string[] }[];
   career_interests: { code: string; label: string }[];
   sectors: { code: string; label: string }[];
+  /** Inclusive range of graduation years the server accepts. */
+  graduation_years: { min: number; max: number };
 }
 
 export interface Institution {

@@ -4,12 +4,13 @@ All writes pass the ConsentGate (`platform` scope), loaded fresh from the databa
 guardian's revocation restricts these features on the very next request.
 """
 
+import re
 import uuid
 from datetime import UTC, datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,7 +26,7 @@ from app.core.reference import (
 )
 from app.models import BackgroundJob, Enrolment, Institution, StudentProfile, User
 from app.models.enums import EnrolmentStatus, SectorPreference, UserRole
-from app.services import accounts, audit, dev_admission, jobs, notifications, phases
+from app.services import accounts, admission, audit, jobs, notifications, phases
 from app.services.consent import latest_guardian_consent, require_scope
 from app.services.phase_view import phase_views
 from app.services.phases import PHASE_NAMES
@@ -71,11 +72,28 @@ async def _profile_out(
     }
 
 
+# College names are typed freely (Indian and international institutions): whitespace is
+# trimmed and collapsed, control characters are refused and at least two letters are required.
+COLLEGE_NAME_MAX = 200
+_CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+# Year of graduation (or expected): a window around the current year, also sent to the frontend
+# by GET /reference/onboarding-options so the selector offers exactly the accepted years.
+GRADUATION_YEARS_BACK = 10
+GRADUATION_YEARS_AHEAD = 6
+
+
+def graduation_year_range(today: datetime | None = None) -> tuple[int, int]:
+    year = (today or datetime.now(UTC)).year
+    return year - GRADUATION_YEARS_BACK, year + GRADUATION_YEARS_AHEAD
+
+
 class ProfilePatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
     mobile: str | None = Field(default=None, pattern=r"^\+?[1-9][0-9]{7,14}$")
     institution_id: uuid.UUID | None = None
-    institution_name_other: str | None = Field(default=None, min_length=2, max_length=255)
+    institution_name_other: str | None = Field(
+        default=None, min_length=2, max_length=COLLEGE_NAME_MAX
+    )
     qualification: str | None = None
     specialization: str | None = Field(default=None, min_length=2, max_length=150)
     passing_year: int | None = Field(default=None, ge=1980, le=2100)
@@ -84,13 +102,42 @@ class ProfilePatch(BaseModel):
     career_interests_note: str | None = Field(default=None, max_length=500)
     onboarding_step: int | None = Field(default=None, ge=1, le=3)
 
+    @field_validator("institution_name_other", mode="before")
+    @classmethod
+    def _normalise_college_name(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        value = " ".join(value.split())  # trim; tabs, newlines and runs of spaces become one space
+        if _CONTROL_CHARS.search(value):
+            raise ValueError("Use letters, numbers and ordinary punctuation only.")
+        return value
+
+    @field_validator("institution_name_other")
+    @classmethod
+    def _college_name_has_letters(cls, value: str | None) -> str | None:
+        if value is not None and sum(ch.isalpha() for ch in value) < 2:
+            raise ValueError("Enter your college name.")
+        return value
+
+    @field_validator("passing_year")
+    @classmethod
+    def _graduation_year_in_window(cls, value: int | None) -> int | None:
+        if value is None:
+            return value
+        first, last = graduation_year_range()
+        if not first <= value <= last:
+            raise ValueError(f"Choose a year between {first} and {last}.")
+        return value
+
 
 @reference_router.get("/onboarding-options")
 async def onboarding_options(_p: Principal = Depends(any_user)) -> dict[str, Any]:
+    first, last = graduation_year_range()
     return {
         "qualifications": QUALIFICATIONS,
         "career_interests": CAREER_INTERESTS,
         "sectors": SECTORS,
+        "graduation_years": {"min": first, "max": last},
     }
 
 
@@ -211,7 +258,7 @@ async def complete_onboarding(
             select(Enrolment).where(
                 Enrolment.student_id == principal.id,
                 # COMPLETED (Job Ready) counts as existing, so a repeat call never opens a
-                # second application (or, with DEV_AUTO_ADMIT, a second set of phase rows).
+                # second application (or a second set of phase rows).
                 Enrolment.status.in_(
                     [
                         EnrolmentStatus.APPLIED,
@@ -235,16 +282,16 @@ async def complete_onboarding(
             actor_role=UserRole.STUDENT,
         )
         await session.flush()
-    # LOCAL DEVELOPMENT ONLY (DEV_AUTO_ADMIT); a no-op otherwise. See app/services/dev_admission.py.
-    await dev_admission.maybe_auto_admit(session, settings, open_enrolment, user, profile)
+    # ADMISSION_MODE=automatic (default): completing the profile admits the student and opens
+    # Phase 1 now. Idempotent, so a student left 'applied' earlier is admitted by calling again.
+    await admission.admit_on_profile_completion(session, settings, open_enrolment, user, profile)
     if open_enrolment.status is EnrolmentStatus.APPLIED:
         await notifications.notify(
             session,
             principal.id,
             notifications.Kind.APPLICATION_RECEIVED,
-            "Application received",
-            "Your profile is complete and your application has been submitted. You will be "
-            "notified when the admission decision is made.",
+            "Profile received",
+            "Your profile is complete. You will be notified as soon as Phase 1 opens.",
             dedupe_key=f"applied:{open_enrolment.id}",
             link="/student/dashboard",
         )
@@ -305,12 +352,14 @@ async def resend_guardian_consent(
 
 @router.get("/dashboard")
 async def dashboard(
-    principal: Principal = Depends(student_only), session: AsyncSession = Depends(get_session)
+    principal: Principal = Depends(student_only),
+    session: AsyncSession = Depends(get_session),
+    settings: Settings = Depends(get_settings_dep),
 ) -> dict[str, Any]:
     user = await session.get(User, principal.id)
     if user is None:
         raise NotFoundError("Not found.")
-    me = await accounts.build_me(session, user)
+    me = await accounts.build_me(session, user, settings)
     rows = await phases.progress_rows(session, principal.id)
     views = await phase_views(session, principal.id, rows)
     st = me.student
@@ -321,6 +370,9 @@ async def dashboard(
         }
     elif st is not None and not st.onboarding_completed:
         action = {"label": "Complete your profile", "href": "/student/onboarding"}
+    elif st is not None and st.admission_status == "applied" and st.admission_mode == "automatic":
+        # Profile completed before automatic admission existed: re-submitting opens Phase 1.
+        action = {"label": "Open Phase 1", "href": "/student/dashboard"}
     elif st is not None and st.admission_status in ("applied", "on_hold"):
         action = {"label": "Your application is being reviewed", "href": "/student/dashboard"}
     elif st is not None and st.admission_status == "rejected":

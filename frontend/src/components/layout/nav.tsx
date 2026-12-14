@@ -51,7 +51,7 @@ export function useStudentPhases(enabled: boolean) {
 
 function phaseLock(phases: PhaseProgress[] | undefined, n: number): { locked: boolean; reason?: string; done?: boolean } {
   if (!phases) return { locked: false };
-  if (phases.length === 0) return { locked: true, reason: "Unlocks after admission" };
+  if (phases.length === 0) return { locked: true, reason: "Unlocks when your profile is complete" };
   const p = phases.find((x) => x.phase_number === n);
   // The server's access policy decides (sequential, or all phases open for testing).
   const accessible = p?.accessible ?? (p !== undefined && p.status !== "locked");

@@ -36,15 +36,20 @@ function SectionCards({ data }: { data: Phase4Overview }) {
       icon: MessagesSquare,
       title: sectionB.title,
       text: sectionB.summary,
-      // Interview Preparation has no server-checked modules yet (its progress needs gates G4 and G5).
-      mods: sectionB.integrated ? null : b,
+      mods: b,
     },
   ];
   return (
     <ul className="grid gap-3 md:grid-cols-2" aria-label="Phase 4 sections">
       {sections.map((s) => {
-        const done = s.mods ? s.mods.filter((m) => m.met).length : 0;
-        const met = s.mods !== null && s.mods.length > 0 && done === s.mods.length;
+        const done = s.mods.filter((m) => m.met).length;
+        const met = s.mods.length > 0 && done === s.mods.length;
+        const progress =
+          s.key === "b" && sectionB.integrated
+            ? met
+              ? "Five steps · job details saved"
+              : "Five steps · start by saving your job details"
+            : `${done} of ${s.mods.length} ${s.mods.length === 1 ? "module" : "modules"} complete`;
         return (
           <li key={s.key}>
             <Link
@@ -57,7 +62,7 @@ function SectionCards({ data }: { data: Phase4Overview }) {
               <span className="text-sm text-muted-foreground">{s.text}</span>
               <span className="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground">
                 {met ? <CheckCircle2 aria-hidden="true" className="size-3.5 text-success" /> : null}
-                {s.mods ? `${done} of ${s.mods.length} ${s.mods.length === 1 ? "module" : "modules"} complete` : "Seven steps · progress is not saved yet"}
+                {progress}
               </span>
               <span className="flex items-center gap-1 text-sm font-medium text-primary">
                 Open <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -73,10 +78,12 @@ function SectionCards({ data }: { data: Phase4Overview }) {
 function Overview({ data }: { data: Phase4Overview }) {
   const sectionB = useSectionB();
   const baselineDone = Boolean(data.assessments.baseline);
-  // With Interview Preparation as Section B, the old Interview Q&A module is no longer a step to continue to.
-  const next = data.modules.find((m) => !m.met && !(sectionB.integrated && m.key === "interview"));
+  // With Interview Preparation as Section B, its module is met by saving the target job in Step 1.
+  const next = data.modules.find((m) => !m.met);
   const continueTo = next
-    ? { href: MODULE_HREF[next.key], title: next.title }
+    ? sectionB.integrated && next.key === "interview"
+      ? { href: `${sectionB.href}/job`, title: "Interview Preparation" }
+      : { href: MODULE_HREF[next.key], title: next.title }
     : sectionB.integrated
       ? { href: sectionB.href, title: "Interview Preparation" }
       : null;
@@ -120,7 +127,7 @@ export default function Phase4OverviewPage() {
     <Phase4Page
       title="Phase 4 · Communication Skills"
       description={`Learn to explain your real work clearly, calmly and honestly. Section A, Communication Excellence: introductions, project stories, speaking and professional communication, and a final showcase. ${
-        sectionB.integrated ? "Section B, Interview Preparation: 100 questions for your target job, your own preparation, and applying." : "Section B: interview answers."
+        sectionB.integrated ? "Section B, Interview Preparation: five steps from your target job to 100 interview questions, your own preparation and applying." : "Section B: interview answers."
       }`}
     >
       {(data) => <Overview data={data} />}

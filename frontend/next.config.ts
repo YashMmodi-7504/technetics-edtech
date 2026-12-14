@@ -62,7 +62,9 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "same-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+          // microphone=(self): Phase 4A voice practice records in the browser only (never uploaded). The
+          // permission is site-wide because client-side navigation keeps the first page's policy.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=()" },
         ],
       },
     ];
@@ -79,6 +81,18 @@ const nextConfig: NextConfig = {
       { source: `${phase4}/speaking`, destination: `${phase4}/communication/foundations#speaking`, permanent: false },
       { source: `${phase4}/professional`, destination: `${phase4}/communication/foundations#professional`, permanent: false },
       { source: `${phase4}/showcase`, destination: `${phase4}/communication/showcase`, permanent: false },
+      // Interview Preparation moved from seven steps to five; earlier step URLs point to their new home.
+      ...(
+        [
+          ["target", "job"],
+          ["ai-tool", "llm"],
+          ["questions", "prompt"],
+          ["answers", "prepare"],
+          ["progress", "prepare"],
+          ["companies", "apply"],
+        ] as const
+      ).map(([from, to]) => ({ source: `${phase4}/interview-prep/${from}`, destination: `${phase4}/interview-prep/${to}`, permanent: false })),
+      { source: `${phase4}/interview-prep/resources`, destination: `${phase4}/interview-prep`, permanent: false },
     ];
   },
   async rewrites() {

@@ -3,8 +3,9 @@
 import { toast } from "@/lib/toast";
 import { PracticeTimer, TextResponse } from "@/components/phase4/inputs";
 import { SelfAssessmentForm } from "@/components/phase4/self-assessment";
-import { RecordingPlaceholder, StepLayout } from "@/components/phase4/learning";
+import { StepLayout } from "@/components/phase4/learning";
 import { ModuleIntro, Phase4Page, SubmitCard } from "@/components/phase4/shared";
+import { VoiceRecorder } from "@/components/phase4/voice-recorder";
 import { SectionCard } from "@/components/shared/page-header";
 import { Checkbox } from "@/components/ui/checkbox";
 import { errorMessage } from "@/lib/api/client";
@@ -57,7 +58,10 @@ function Showcase({ data }: { data: Phase4Overview }) {
       <SectionCard title="Project explanation checklist (optional)">
         <Checklist data={data} />
       </SectionCard>
-      <PracticeTimer presets={[300, 360, 420]} defaultTarget={420} label="Full rehearsal (5–7 minutes)" />
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <PracticeTimer presets={[300, 360, 420]} defaultTarget={420} label="Full rehearsal (5–7 minutes)" />
+        <VoiceRecorder exercise={{ id: "showcase", title: "Final showcase rehearsal" }} />
+      </div>
       <SectionCard title="Final self-assessment" description="The same six abilities as your starting point.">
         <SelfAssessmentForm key={data.assessments.final?.updated_at ?? "new"} data={data} kind="final" />
       </SectionCard>
@@ -73,7 +77,6 @@ export default function Phase4ShowcasePage() {
         <StepLayout
           data={data}
           step="showcase"
-          beforeWork={<RecordingPlaceholder />}
           work={[{ id: "your-work", title: "Your showcase", description: "Outline, questions, rehearsal and final self-assessment. Saved to your account.", node: <Showcase data={data} /> }]}
         />
       )}

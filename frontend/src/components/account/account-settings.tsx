@@ -6,7 +6,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
-import { Laptop } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { GraduationCap, KeyRound, Laptop, LogOut, Pencil, UserRound } from "lucide-react";
 import { z } from "zod";
 import { PasswordInput, passwordSchema } from "@/components/auth/fields";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -16,11 +18,12 @@ import { LoadingSkeleton, QueryView } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api/client";
 import { useApiQuery } from "@/lib/api/hooks";
-import type { Items, SessionOut } from "@/lib/api/types";
+import type { Items, OnboardingOptions, SessionOut, StudentProfile } from "@/lib/api/types";
 import { formatDateTime, humanize } from "@/lib/format";
 import { applyApiFieldErrors } from "@/lib/forms";
 import { pauseNotifications, resumeNotifications } from "@/lib/api/notifications";
 import { useMe } from "@/lib/hooks/use-me";
+import { useSignOut } from "@/lib/hooks/use-sign-out";
 
 const sessionsKey = ["me", "sessions"] as const;
 
@@ -141,7 +144,7 @@ function ChangePassword() {
   }
 
   return (
-    <SectionCard title="Change password">
+    <SectionCard title="Change password" description="Use at least 10 characters. You stay signed in on this device.">
       <form onSubmit={handleSubmit(onSubmit)} className="max-w-md space-y-4" noValidate>
         <Field id="current_password" label="Current password" error={errors.current_password?.message}>
           {(p) => <PasswordInput {...p} autoComplete="current-password" {...register("current_password")} />}
@@ -161,25 +164,160 @@ function ChangePassword() {
   );
 }
 
+/** A settings section with an anchor target (the in-page index on large screens links to it). */
+function SettingsSection({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24 space-y-4">
+      <h2 id={`${id}-heading`} className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-foreground">
+        <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-lg bg-surface-tint text-primary">
+          {icon}
+        </span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** The student's saved profile, read-only: education details lock when the profile is completed. */
+function StudentProfileDetails() {
+  const profile = useApiQuery<StudentProfile>(["student", "profile"], "/student/profile");
+  const options = useApiQuery<OnboardingOptions>(["reference", "onboarding-options"], "/reference/onboarding-options", undefined, {
+    staleTime: 5 * 60_000,
+  });
+  return (
+    <QueryView query={profile} loading={<LoadingSkeleton rows={3} />}>
+      {(p) => {
+        const o = options.data;
+        const qualification = o?.qualifications.find((q) => q.code === p.qualification)?.label ?? p.qualification;
+        const sector = o?.sectors.find((x) => x.code === p.preferred_sector)?.label ?? p.preferred_sector;
+        const interests = p.career_interests.map((c) => o?.career_interests.find((x) => x.code === c)?.label ?? c);
+        const completed = Boolean(p.onboarding_completed_at);
+        return (
+          <SectionCard
+            title="Your profile"
+            description={
+              completed
+                ? "Education details are locked once your profile is complete. Contact the Technetics team if something needs correcting."
+                : "Your profile isn't complete yet. Finish it to unlock Phase 1 · Core Skills."
+            }
+            actions={
+              completed ? null : (
+                <Button asChild>
+                  <Link href="/student/onboarding">
+                    <Pencil aria-hidden="true" /> Complete profile
+                  </Link>
+                </Button>
+              )
+            }
+          >
+            <DetailList
+              items={[
+                { label: "College", value: p.institution_name_other || p.institution?.name || "—" },
+                { label: "Year of graduation", value: p.passing_year ?? "—" },
+                { label: "Qualification", value: qualification || "—" },
+                { label: "Specialization", value: p.specialization || "—" },
+                { label: "Preferred sector", value: sector || "—" },
+                { label: "Career interests", value: interests.length ? interests.join(", ") : "—" },
+                { label: "Mobile", value: p.mobile || "—" },
+              ]}
+            />
+          </SectionCard>
+        );
+      }}
+    </QueryView>
+  );
+}
+
+function SignOutCard() {
+  const { signOut, pending } = useSignOut();
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border border-danger/20 bg-white p-5 shadow-card sm:flex-row sm:items-center sm:p-6">
+      <span aria-hidden="true" className="hidden size-10 shrink-0 items-center justify-center rounded-xl bg-danger-bg text-danger sm:flex">
+        <LogOut className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <h3 className="text-base font-semibold text-foreground">Sign out of this device</h3>
+        <p className="text-sm text-muted-foreground">End this session. Your profile and progress stay saved, and you can sign in again at any time.</p>
+      </div>
+      <ConfirmDialog
+        trigger={
+          <Button variant="outline" className="shrink-0 border-danger/30 text-danger hover:bg-danger-bg hover:text-danger">
+            <LogOut aria-hidden="true" /> Sign out
+          </Button>
+        }
+        title="Sign out of Technetics?"
+        description={<p>You&apos;ll be signed out on this device. Your profile and progress stay saved.</p>}
+        confirmLabel="Sign out"
+        destructive
+        pending={pending}
+        onConfirm={signOut}
+      />
+    </section>
+  );
+}
+
 export function AccountSettings() {
   const me = useMe();
+  const isStudent = me.data?.role === "student";
+  const sections = [
+    ...(isStudent ? [{ id: "profile", label: "Profile" }] : []),
+    { id: "account", label: "Account" },
+    { id: "security", label: "Password & security" },
+    { id: "sign-out", label: "Sign out" },
+  ];
   return (
     <div className="space-y-6">
-      <PageHeader title="Settings" description="Your account, password and signed-in devices." />
-      {me.data ? (
-        <SectionCard title="Account">
-          <DetailList
-            items={[
-              { label: "Name", value: me.data.full_name },
-              { label: "Email", value: me.data.email },
-              { label: "Role", value: humanize(me.data.role) },
-              { label: "Status", value: humanize(me.data.status) },
-            ]}
-          />
-        </SectionCard>
-      ) : null}
-      <ChangePassword />
-      <Sessions />
+      <PageHeader
+        title="Settings"
+        description={isStudent ? "Your profile, account, password and signed-in devices." : "Your account, password and signed-in devices."}
+      />
+      <div className="grid gap-8 lg:grid-cols-[12rem_minmax(0,1fr)]">
+        <nav aria-label="Settings sections" className="hidden lg:block">
+          <ul className="sticky top-24 space-y-0.5">
+            {sections.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-white hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+                >
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="min-w-0 space-y-10">
+          {isStudent ? (
+            <SettingsSection id="profile" icon={<GraduationCap className="size-4" />} title="Profile">
+              <StudentProfileDetails />
+            </SettingsSection>
+          ) : null}
+          <SettingsSection id="account" icon={<UserRound className="size-4" />} title="Account">
+            {me.data ? (
+              <SectionCard>
+                <DetailList
+                  items={[
+                    { label: "Name", value: me.data.full_name },
+                    { label: "Email", value: me.data.email },
+                    { label: "Role", value: humanize(me.data.role) },
+                    { label: "Status", value: humanize(me.data.status) },
+                  ]}
+                />
+              </SectionCard>
+            ) : (
+              <LoadingSkeleton rows={2} />
+            )}
+          </SettingsSection>
+          <SettingsSection id="security" icon={<KeyRound className="size-4" />} title="Password & security">
+            <ChangePassword />
+            <Sessions />
+          </SettingsSection>
+          <div id="sign-out" className="scroll-mt-24">
+            <SignOutCard />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
