@@ -11,11 +11,11 @@ import {
   CircleDot,
   Clock,
   Compass,
-  FlaskConical,
   Lock,
   Sparkles,
   Route,
   Target,
+  Unlock,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "cn";
@@ -24,6 +24,7 @@ import { ProgressBar } from "@/components/shared/progress-bar";
 import { Button } from "@/components/ui/button";
 import type { PhaseProgress, PhaseStatus } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
+import { isOpenedEarly } from "@/lib/phase-access";
 
 /**
  * Student journey building blocks for the dashboard. Every number shown comes from the API
@@ -61,8 +62,11 @@ const STATUS: Record<PhaseStatus, { label: string; icon: LucideIcon; badge: stri
   locked: { label: "Locked", icon: Lock, badge: "border-border-strong bg-surface-subtle text-muted-foreground", accent: "bg-border-strong" },
 };
 
-export function PhaseStatusBadge({ status }: { status: PhaseStatus }) {
-  const s = STATUS[status] ?? STATUS.locked;
+/** A phase still locked in the sequence but opened by the all-phase access policy (never "completed"). */
+const OPEN_EARLY = { label: "Open", icon: Unlock, badge: "border-primary/20 bg-primary-soft/60 text-primary", accent: "bg-primary/60" };
+
+export function PhaseStatusBadge({ status, openedEarly = false }: { status: PhaseStatus; openedEarly?: boolean }) {
+  const s = openedEarly ? OPEN_EARLY : (STATUS[status] ?? STATUS.locked);
   return (
     <span className={cn("inline-flex h-6 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold whitespace-nowrap", s.badge)}>
       <s.icon aria-hidden="true" className="size-3.5" />
@@ -75,8 +79,11 @@ export function PhaseStatusBadge({ status }: { status: PhaseStatus }) {
 export function PhaseCard({ phase, accessible }: { phase: PhaseProgress; accessible: boolean }) {
   const info = PHASE_INFO[phase.phase_number];
   const theme = PHASE_THEME[phase.phase_number];
-  const status = STATUS[phase.status] ?? STATUS.locked;
-  const locked = phase.status === "locked";
+  // The server's access policy can open a phase that is still locked in the sequence: show it as
+  // open (no lock, no prerequisite warning) while its real status and progress stay unchanged.
+  const openedEarly = isOpenedEarly({ status: phase.status, accessible });
+  const status = openedEarly ? OPEN_EARLY : (STATUS[phase.status] ?? STATUS.locked);
+  const locked = phase.status === "locked" && !openedEarly;
   const current = phase.status === "in_progress" || phase.status === "changes_requested";
   const pct = Math.round(phase.progress_pct);
   return (
@@ -90,7 +97,7 @@ export function PhaseCard({ phase, accessible }: { phase: PhaseProgress; accessi
       <span aria-hidden="true" className={cn("absolute inset-x-0 top-0 h-1", status.accent)} />
       <div className={cn("flex items-start justify-between gap-3 px-5 pt-6 pb-4", locked ? "bg-surface-subtle/70" : theme?.header)}>
         <PhaseIconTile phase={phase.phase_number} className={cn("size-11 bg-white shadow-card", locked && "opacity-60")} />
-        <PhaseStatusBadge status={phase.status} />
+        <PhaseStatusBadge status={phase.status} openedEarly={openedEarly} />
       </div>
       <div className="flex flex-1 flex-col px-5 pt-4 pb-5">
         <p className="text-eyebrow text-text-subtle">Phase {String(phase.phase_number).padStart(2, "0")}</p>
@@ -120,14 +127,6 @@ export function PhaseCard({ phase, accessible }: { phase: PhaseProgress; accessi
               <Button asChild size="sm" className="w-full">
                 <Link href={info.href}>
                   Continue <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            ) : locked && accessible ? (
-              // The server's access policy allows opening it (testing), but the phase stays locked.
-              <Button asChild variant="outline" size="sm" className="w-full border-dashed text-muted-foreground hover:border-primary/40 hover:text-primary">
-                <Link href={info.href}>
-                  <FlaskConical aria-hidden="true" />
-                  Open for testing
                 </Link>
               </Button>
             ) : !locked ? (
@@ -407,14 +406,17 @@ export function JourneySummaryCard({ phases }: { phases: PhaseProgress[] }) {
         {phases.map((p) => {
           const met = p.requirements.filter((r) => r.met).length;
           const total = p.requirements.length;
+          const openedEarly = isOpenedEarly(p);
           const when = p.completed_at
             ? `Completed ${formatDate(p.completed_at)}`
             : p.unlocked_at
               ? `Opened ${formatDate(p.unlocked_at)}`
-              : "Opens after the previous phase";
+              : openedEarly
+                ? "Open now"
+                : "Opens after the previous phase";
           return (
             <li key={p.phase_number} className="flex items-center gap-3 py-3">
-              <PhaseIconTile phase={p.phase_number} className={cn("size-9 rounded-xl [&_svg]:size-[18px]", p.status === "locked" && "opacity-55")} />
+              <PhaseIconTile phase={p.phase_number} className={cn("size-9 rounded-xl [&_svg]:size-[18px]", p.status === "locked" && !openedEarly && "opacity-55")} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">
                   Phase {p.phase_number} · {p.name}
@@ -422,7 +424,7 @@ export function JourneySummaryCard({ phases }: { phases: PhaseProgress[] }) {
                 <p className="text-xs text-muted-foreground">{when}</p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                <PhaseStatusBadge status={p.status} />
+                <PhaseStatusBadge status={p.status} openedEarly={openedEarly} />
                 {total && p.status !== "locked" ? (
                   <span className="text-xs text-muted-foreground tabular-nums">
                     {met}/{total} requirements met

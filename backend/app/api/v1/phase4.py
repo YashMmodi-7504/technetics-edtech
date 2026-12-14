@@ -412,8 +412,8 @@ async def _overview(
     elif not eligible:
         submission = {
             "state": "ready_not_eligible",
-            "message": "All six modules are complete. Phase 4 can be submitted once it is "
-            "unlocked in the phase sequence (it is open for testing, not yet unlocked).",
+            "message": "All six modules are complete. Phase 4 can be submitted once Phase 3 is "
+            "completed. Your work here is saved until then.",
         }
     else:
         submission = {"state": "ready", "message": "All six modules are complete. Submit Phase 4."}
@@ -1139,8 +1139,8 @@ async def submit(
         )
     if row.status not in COMPLETABLE:
         raise ConflictError(
-            "All six modules are complete, but Phase 4 is not unlocked in the phase sequence "
-            "yet, so it cannot be completed. It is open for testing only.",
+            "All six modules are complete, but Phase 4 can be completed only after Phase 3 is "
+            "completed. Your work here is saved until then.",
             code="phase_not_unlocked",
         )
     try:

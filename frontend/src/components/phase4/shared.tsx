@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { toast } from "@/lib/toast";
-import { CheckCircle2, Circle, FlaskConical, Info, Lock, Send, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Circle, Info, Lock, Send, ShieldCheck } from "lucide-react";
 import { cn } from "cn";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { SectionTabs } from "@/components/shared/section-tabs";
@@ -11,6 +11,7 @@ import { PhaseIconTile, phaseEyebrow } from "@/components/shared/phase-theme";
 import { PageHeader, SectionCard } from "@/components/shared/page-header";
 import { ErrorState, LoadingSkeleton } from "@/components/shared/states";
 import { AdmittedOnly } from "@/components/student/gates";
+import { AllPhasesOpenNotice } from "@/components/student/all-phases-open-notice";
 import { Button } from "@/components/ui/button";
 import { errorMessage, isApiError } from "@/lib/api/client";
 import { usePhase4Overview, useSubmitPhase4, type ModuleKey, type Phase4Overview } from "@/lib/api/phase4";
@@ -192,11 +193,7 @@ export function Phase4Page({
         )
       ) : (
         <>
-          {overview.data.access_policy === "open" ? (
-            <p className="mb-4 flex items-center gap-2 rounded-lg border border-primary/20 bg-surface-tint px-3 py-2 text-xs text-muted-foreground">
-              <FlaskConical aria-hidden="true" className="size-3.5 text-primary" /> All phases are open for testing.
-            </p>
-          ) : null}
+          <AllPhasesOpenNotice policy={overview.data.access_policy} />
           <Phase4Tabs data={overview.data} />
           {section === "communication" ? <CommunicationSteps data={overview.data} /> : null}
           {!overview.data.editable ? (

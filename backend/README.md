@@ -35,7 +35,23 @@ Then start the frontend with `npm run dev` in `frontend/` (http://localhost:3000
 
 `ADMISSION_MODE=automatic` (the default) opens Phase 1 as soon as a student completes their profile, with no staff decision and no mentor. Set `ADMISSION_MODE=manual` to have an admin admit each student instead.
 
-To open all four phases for local testing, start the API with `PHASE_ACCESS_POLICY=open`; remove it (or set `sequential`) to turn it off again. `PHASE_ACCESS_POLICY=open` (local/test/staging only; refused in production) lets admitted students open all four phases for testing; the default `sequential` opens a phase only once it is unlocked.
+### Phase access (`PHASE_ACCESS_POLICY`)
+- `sequential` (the default): an admitted student can open a phase only once it is unlocked, that is, after the previous phase is completed.
+- `open` (alias `all_open`): temporary all-phase access. An admitted student can open all four phases directly, in any order.
+
+Access and completion stay separate. `open` never changes a phase's status, progress, review history or admission. Each phase still checks its own submissions and assessments, and a phase can be *completed* only after the previous one is completed. Work saved earlier counts once it is.
+
+Fail-safe rules:
+- A missing or unrecognised value means `sequential`, and a warning is logged.
+- `open` is honoured only when `ENVIRONMENT` is set explicitly. An unset `ENVIRONMENT` keeps `sequential`.
+- With `ENVIRONMENT=production`, `open` also needs `PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION=true`. Without it, the API refuses to start, and Render keeps the previous version live. The acknowledgement on its own opens nothing.
+- The policy in effect is logged at start-up as the event `phase_access_policy`, with `policy` and `environment` fields.
+
+There is no expiry: `open` stays in effect until the setting is changed.
+
+Students cannot change the policy: it is read only from the server's environment. To turn temporary access off, set `PHASE_ACCESS_POLICY=sequential` (or remove it), then let the API restart. You can also remove `PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION`. The frontend needs no redeployment, because it follows the server's decision. No data needs repairing.
+
+Authentication, student ownership, staff permissions and the submission and assessment rules apply in both modes.
 
 Use a real-looking domain for local test accounts. The email validator rejects reserved domains such as `.test`, `.local` and `.invalid`.
 

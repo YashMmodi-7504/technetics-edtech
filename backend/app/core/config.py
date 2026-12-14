@@ -10,16 +10,22 @@
   superuser password used by Docker) are ignored and never loaded into the application.
 """
 
+import logging
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
 MIN_JWT_KEY_BYTES = 32
+
+_log = logging.getLogger(__name__)
+
+# PHASE_ACCESS_POLICY values. "all_open" is accepted as another name for "open".
+_PHASE_ACCESS_ALIASES = {"sequential": "sequential", "open": "open", "all_open": "open"}
 
 # backend/app/core/config.py -> parents[3] is the repository root.
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -39,6 +45,8 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
+        # A start-up error must never echo the raw settings (passwords and keys) into logs.
+        hide_input_in_errors=True,
     )
 
     environment: Environment = Environment.LOCAL
@@ -108,21 +116,44 @@ class Settings(BaseSettings):
     # permissions are unchanged. Refused at start-up outside local/test.
     dev_relaxed_auth: bool = False
     # Which phases an admitted student may open (doc phase-2-implementation-plan.md §3).
-    # "sequential": only unlocked phases (status != locked). "open": all four phases, for
-    # development and testing (local, test, staging); refused in production. The policy never
-    # changes phase status, completion logic or data.
+    # "sequential" (the default): only unlocked phases (status != locked). "open" (alias
+    # "all_open"): all four phases. Fail-safe rules: a missing or unrecognised value means
+    # sequential; "open" also falls back to sequential unless ENVIRONMENT is set explicitly;
+    # production refuses to start with "open" unless PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION=true
+    # acknowledges it (a deliberate, temporary owner decision, with no expiry: it stays until the
+    # policy is set back to sequential). The policy never changes phase status, completion logic
+    # or data, and never relaxes authentication, ownership or role checks.
     phase_access_policy: Literal["sequential", "open"] = "sequential"
+    phase_access_allow_open_in_production: bool = False
+
+    @field_validator("phase_access_policy", mode="before")
+    @classmethod
+    def _normalise_phase_access_policy(cls, value: Any) -> str:
+        key = value.strip().lower() if isinstance(value, str) else None
+        if key in _PHASE_ACCESS_ALIASES:
+            return _PHASE_ACCESS_ALIASES[key]
+        _log.warning("PHASE_ACCESS_POLICY is not recognised; using sequential phase access")
+        return "sequential"
 
     @model_validator(mode="after")
     def _forbid_dev_flags_outside_local(self) -> "Settings":
         local = self.environment in (Environment.LOCAL, Environment.TEST)
         if self.dev_relaxed_auth and not local:
             raise ValueError("DEV_RELAXED_AUTH is only allowed when ENVIRONMENT is local or test")
-        if self.phase_access_policy == "open" and self.environment is Environment.PRODUCTION:
+        if (
+            self.phase_access_policy == "open"
+            and self.environment is Environment.PRODUCTION
+            and not self.phase_access_allow_open_in_production
+        ):
             raise ValueError(
-                "PHASE_ACCESS_POLICY=open is not allowed in production (phases stay sequential "
-                "until Technetics approves otherwise)"
+                "PHASE_ACCESS_POLICY=open in production also needs "
+                "PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION=true (otherwise phases stay sequential)"
             )
+        if self.phase_access_policy == "open" and "environment" not in self.model_fields_set:
+            # ENVIRONMENT defaults to local, so an unset value cannot tell staging from
+            # production: keep the safe sequential policy.
+            _log.warning("PHASE_ACCESS_POLICY=open ignored (ENVIRONMENT not set); using sequential")
+            self.phase_access_policy = "sequential"
         return self
 
     @property

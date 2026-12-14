@@ -2,12 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import { toast } from "@/lib/toast";
-import { FileCode2, Check, CheckCircle2, Circle, ClipboardCopy, FlaskConical, Lock } from "lucide-react";
+import { FileCode2, Check, CheckCircle2, Circle, ClipboardCopy, Lock } from "lucide-react";
 import { cn } from "cn";
 import { PhaseIconTile, phaseEyebrow } from "@/components/shared/phase-theme";
 import { PageHeader, SectionCard } from "@/components/shared/page-header";
 import { ErrorState, LoadingSkeleton } from "@/components/shared/states";
 import { AdmittedOnly } from "@/components/student/gates";
+import { AllPhasesOpenNotice } from "@/components/student/all-phases-open-notice";
 import { Button } from "@/components/ui/button";
 import { isApiError } from "@/lib/api/client";
 import { CATEGORY_LABEL, REPO_CATEGORIES, usePhase3Overview, type Phase3Overview } from "@/lib/api/phase3";
@@ -54,11 +55,7 @@ export function Phase3Page({
         )
       ) : (
         <>
-          {overview.data.access_policy === "open" ? (
-            <p className="mb-4 flex items-center gap-2 rounded-lg border border-primary/20 bg-surface-tint px-3 py-2 text-xs text-muted-foreground">
-              <FlaskConical aria-hidden="true" className="size-3.5 text-primary" /> All phases are open for testing.
-            </p>
-          ) : null}
+          <AllPhasesOpenNotice policy={overview.data.access_policy} />
           <Phase3Tabs />
           <StatusPanel data={overview.data} />
           {children(overview.data)}

@@ -14,6 +14,7 @@ import { useApiQuery } from "@/lib/api/hooks";
 import { keys } from "@/lib/api/keys";
 import type { PhaseProgress } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
+import { canOpenPhase, isOpenedEarly } from "@/lib/phase-access";
 
 /**
  * Phases 2-4 status. Their workflows have not been specified by Technetics yet, so this page
@@ -50,13 +51,13 @@ export default function PhaseStatusPage() {
         {(data) => {
           const phase = data.find((p) => p.phase_number === n);
           if (!phase || n < 2 || n > 4) return <EmptyState title="Phase not found" />;
-          const locked = !(phase.accessible ?? phase.status !== "locked");
-          const openForTesting = !locked && phase.status === "locked";
+          const locked = !canOpenPhase(phase);
+          const openedEarly = isOpenedEarly(phase);
           return (
             <div className="space-y-6">
               <PageHeader
                 title={`Phase ${n} · ${phase.name}`}
-                meta={<StatusBadge status={phase.status} />}
+                meta={<StatusBadge status={phase.status} label={openedEarly ? "Open" : undefined} />}
               />
               <PhaseStepper phases={data} />
               {locked ? (
@@ -83,7 +84,7 @@ export default function PhaseStatusPage() {
                   <div className="flex items-start gap-3">
                     <Unlock aria-hidden="true" className="mt-0.5 size-5 text-success" />
                     <div className="space-y-1">
-                      <p className="font-semibold">{openForTesting ? `Phase ${n} is open for testing` : `Phase ${n} is unlocked`}</p>
+                      <p className="font-semibold">{openedEarly ? `Phase ${n} is open` : `Phase ${n} is unlocked`}</p>
                       {phase.unlocked_at ? (
                         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                           <CalendarClock aria-hidden="true" className="size-4" /> Unlocked on {formatDate(phase.unlocked_at)}

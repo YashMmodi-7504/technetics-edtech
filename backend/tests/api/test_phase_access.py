@@ -84,8 +84,8 @@ def test_open_policy_is_allowed_outside_production(env: Environment) -> None:
     assert s.phase_access_policy == "open"
 
 
-def test_open_policy_is_refused_in_production() -> None:
-    with pytest.raises(ValueError, match="PHASE_ACCESS_POLICY=open is not allowed in production"):
+def test_open_policy_is_refused_in_production_without_acknowledgement() -> None:
+    with pytest.raises(ValueError, match="PHASE_ACCESS_ALLOW_OPEN_IN_PRODUCTION=true"):
         Settings(  # type: ignore[call-arg]
             _env_file=None,
             environment=Environment.PRODUCTION,
@@ -97,3 +97,72 @@ def test_open_policy_is_refused_in_production() -> None:
 
 def test_default_policy_is_sequential() -> None:
     assert Settings(_env_file=None).phase_access_policy == "sequential"  # type: ignore[call-arg]
+
+
+PHASE_OVERVIEWS = [f"{API}/student/phase-{n}" for n in (2, 3, 4)]
+
+
+@pytest.mark.parametrize("path", [f"{API}/student/phases", *PHASE_OVERVIEWS])
+def test_open_policy_still_requires_authentication(open_client: TestClient, path: str) -> None:
+    assert open_client.get(path).status_code == 401
+
+
+@pytest.mark.parametrize("path", PHASE_OVERVIEWS)
+def test_open_policy_does_not_give_staff_student_access(
+    open_client: TestClient, h: Harness, path: str
+) -> None:
+    _, admin_email = h.create_staff("admin", email="staff-only@example.com")
+    login(open_client, admin_email)
+    assert open_client.get(path).status_code == 403
+
+
+@pytest.mark.parametrize("path", PHASE_OVERVIEWS)
+def test_sequential_policy_refuses_locked_phases_by_direct_url(
+    client: TestClient, h: Harness, path: str
+) -> None:
+    admit(client, h, "direct-seq@example.com")
+    r = client.get(path)
+    assert r.status_code == 403 and r.json()["code"] == "phase_not_accessible"
+
+
+def test_open_policy_opens_every_phase_by_direct_url_without_progress(
+    open_client: TestClient, h: Harness
+) -> None:
+    sid = admit(open_client, h, "direct-open@example.com")
+    review_sql = (
+        "SELECT r.action::text, p.phase_number FROM phase_reviews r JOIN student_phase_progress p "
+        "ON p.id = r.progress_id WHERE p.student_id = :s ORDER BY r.created_at, p.phase_number"
+    )
+    reviews_before = h.sql(review_sql, {"s": sid})
+    for path in PHASE_OVERVIEWS:
+        r = open_client.get(path)
+        assert r.status_code == 200, (path, r.text)
+        assert r.json()["access_policy"] == "open"
+    # Opening phases is not progress: nothing completed, approved or re-admitted.
+    rows = h.sql(
+        "SELECT status::text, completed_at FROM student_phase_progress WHERE student_id = :s "
+        "ORDER BY phase_number",
+        {"s": sid},
+    )
+    assert [r[0] for r in rows] == ["in_progress", "locked", "locked", "locked"]
+    assert all(r[1] is None for r in rows)
+    assert h.sql("SELECT status::text FROM enrolments WHERE student_id = :s", {"s": sid}) == [
+        ("admitted",)
+    ]
+    # No review history (unlock, completion, approval) was written by opening the phases.
+    assert h.sql(review_sql, {"s": sid}) == reviews_before
+
+
+def test_students_cannot_choose_the_access_policy(client: TestClient, h: Harness) -> None:
+    admit(client, h, "no-override@example.com")
+    sneaky = {"X-Phase-Access-Policy": "open"}
+    phases = client.get(
+        f"{API}/student/phases",
+        params={"access_policy": "open", "policy": "all_open"},
+        headers=sneaky,
+    ).json()
+    assert [p["accessible"] for p in phases] == [True, False, False, False]
+    assert {p["access_policy"] for p in phases} == {"sequential"}
+    client.cookies.set("phase_access_policy", "open")
+    r = client.get(f"{API}/student/phase-2", params={"access_policy": "open"}, headers=sneaky)
+    assert r.status_code == 403 and r.json()["code"] == "phase_not_accessible"

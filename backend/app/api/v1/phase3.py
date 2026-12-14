@@ -237,8 +237,8 @@ async def _overview(
         # Reachable through the access policy, but not unlocked in the phase sequence.
         submission = {
             "state": "ready_not_eligible",
-            "message": "All 30 links are validated. Phase 3 can be submitted once it is unlocked "
-            "in the phase sequence (it is open for testing, not yet unlocked).",
+            "message": "All 30 links are validated. Phase 3 can be submitted once Phase 2 is "
+            "completed. Your work here is saved until then.",
         }
     else:
         submission = {"state": "ready", "message": "All 30 links are validated. Submit Phase 3."}
@@ -553,8 +553,8 @@ async def submit(
         )
     if row.status not in COMPLETABLE:
         raise ConflictError(
-            "All 30 links are validated, but Phase 3 is not unlocked in the phase sequence yet, so "
-            "it cannot be completed. It is open for testing only.",
+            "All 30 links are validated, but Phase 3 can be completed only after Phase 2 is "
+            "completed. Your work here is saved until then.",
             code="phase_not_unlocked",
         )
     try:
