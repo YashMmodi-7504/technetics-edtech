@@ -2,7 +2,8 @@
 #
 # Security properties (see CI_WORKFLOW_SECURITY_REVIEW.md):
 # - Read-only GITHUB_TOKEN for every job; no job requests write access.
-# - Triggers: pull_request, push to main, manual. No pull_request_target or workflow_run, so
+# - Triggers: pull_request (into main or release/technetics-edtech-latest), push to main, manual.
+#   No pull_request_target or workflow_run, so
 #   pull-request code (including forks and Dependabot) never runs with secrets or write access.
 # - No secrets are used. Database passwords and the JWT key are generated randomly per run.
 # - No deployment of any kind. Vercel and Render are not referenced.
@@ -12,7 +13,8 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    # Pull requests into the release branch get the same validation as pull requests into main.
+    branches: [main, release/technetics-edtech-latest]
   push:
     branches: [main]
   workflow_dispatch:
